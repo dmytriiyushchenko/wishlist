@@ -77,8 +77,8 @@
   #popup-text { animation: mist 2.2s ease-out both; }
   @keyframes mist { from { opacity: 0; filter: blur(12px); letter-spacing: .12em; } }
   /* 5. кіт визирає з-за краю */
-  #cat { position: fixed; right: 0; bottom: 1%; width: clamp(150px, 46vw, 270px); height: auto; filter: drop-shadow(0 0 14px #000a); z-index: 2; pointer-events: none; transform: translateX(105%); animation: peek 16s ease-in-out 3s infinite; }
-  @keyframes peek { 0%, 100% { transform: translateX(105%); } 8%, 26% { transform: translateX(2%); } 30% { transform: translateX(105%); } }
+  #cat { position: fixed; right: 0; bottom: 1%; width: clamp(150px, 46vw, 270px); height: auto; filter: drop-shadow(0 0 14px #000a); z-index: 2; pointer-events: none; transform: translateX(105%); animation: peek 8s ease-in-out 2s infinite; }
+  @keyframes peek { 0%, 100% { transform: translateX(105%); } 7%, 45% { transform: translateX(2%); } 52% { transform: translateX(105%); } }
   @media (prefers-reduced-motion: reduce) { .spark, #cat, .confetti { display: none; } #gifts.enter article, #popup-text { animation: none; } }
 </style>
 </head>
