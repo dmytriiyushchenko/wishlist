@@ -260,6 +260,25 @@
   #ready p { font-size: 17px; color: var(--text); }
   #ready .sub2 { font-size: 15px; color: var(--text2); }
   #ready button { margin-top: 8px; }
+
+  /* ---- картка вина на пульті ---- */
+  .cardbox { margin: 16px 0 8px; }
+  .cnav { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .cnav .cnow { text-align: center; font-size: 15px; font-weight: 700; color: var(--lime); }
+  .cnav .sm { padding: 4px; }
+  .wc { background: var(--s1); border: 1px solid var(--line2); border-radius: var(--r2); padding: 16px; }
+  .wctop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .chip { background: #ffffff14; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+  .wc h3 { font-family: var(--serif); font-size: 30px; line-height: 1.1; margin-bottom: 4px; }
+  .wc h3 small { font-size: 18px; color: var(--text3); font-weight: 400; }
+  .wc .wm { color: var(--text2); font-size: 15px; }
+  .wc .wsay { font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.25; margin: 16px 0; padding-left: 12px; border-left: 3px solid var(--lime); }
+  .wc h5 { margin: 16px 0 4px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); }
+  .wc p, .wc li { font-size: 16px; line-height: 1.4; }
+  .wc ul { margin: 0; padding-left: 20px; }
+  .wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .wnote { color: var(--text3); font-size: 14px !important; margin-top: 12px; }
+  .cwait { margin-top: 8px; color: var(--warn); font-size: 15px; text-align: center; }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .confetti { display: none; } }
 </style>
 </head>
@@ -480,6 +499,11 @@ function drawRoom() {
   if (roomPrev) st.names.forEach(n => { if (n.name !== me && n.done > (roomPrev[n.name] || 0)) toast(n.name + (n.done >= st.glasses ? ' здав(ла) усі келихи 🎉' : ' запечатав(ла) келих ' + n.done)); });
   roomPrev = {}; st.names.forEach(n => { roomPrev[n.name] = n.done; });
 }
+function waitText(k) {
+  const others = (st.blockers || []).filter(n => n !== me);
+  $('waittext').textContent = k > st.poured ? 'Келих ' + k + ' ще наливають…'
+    : others.length ? 'Чекаємо, поки допишуть: ' + others.join(', ') : 'Зараз відкриємо келих ' + k + '…';
+}
 function renderStage(animateIn) {
   show('stage'); stopTimer(); $('panel').classList.remove('tw', 'td', 'go');
   $('who').textContent = me; $('cntline').textContent = done + ' з ' + st.glasses;
@@ -487,13 +511,14 @@ function renderStage(animateIn) {
   $('vid').pause(); try { $('vid').load(); } catch (e) {}
   const sc = $('scene'); sc.className = animateIn ? 'in' : ''; opened = false; $('panel').hidden = true; say('');
   if (st.closed) { sc.classList.add('wait'); $('waittext').textContent = done ? 'Прийом завершено. Чекаємо розкриття' : 'Прийом завершено. Ти не встиг(ла)'; return; }
-  if (k > st.poured) { sc.classList.add('wait'); $('waittext').textContent = 'Келих ' + k + ' ще наливають…'; return; }
+  if (k > st.glasses) return;
+  if (k > st.avail) { sc.classList.add('wait'); waitText(k); return; }
 }
 $('clip').onclick = () => openBottle();
 $('clip').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBottle(); } };
 function openBottle() {
   const k = done + 1;
-  if (opened || k > st.poured || st.closed || $('stage').hidden) return;
+  if (opened || k > st.avail || st.closed || $('stage').hidden) return;
   opened = true; reacted = 0; const sc = $('scene'); sc.classList.add('open');
   const v = $('vid'); v.currentTime = 0; v.addEventListener('playing', () => sc.classList.add('play'), { once: true });
   const pr = v.play(); if (pr && pr.catch) pr.catch(() => sc.classList.add('play'));
@@ -541,7 +566,7 @@ function doSeal(k, w, g) {
     setTimeout(() => { if (done >= st.glasses) route(); else renderStage(true); }, 2200);
   };
   busy($('seal-btn'), api('submitGlass', [me, token, k, { w: w, g: g }], true)).then(finishSeal)
-    .catch(e => { if (/уже запечатано/.test(e.message)) finishSeal(); else { say(e.message); if (!/завершено|не налили/.test(e.message)) { if (Date.now() < tEnd) startTimer(k); else setTimeout(() => timeUp(k), 3000); } } })
+    .catch(e => { if (/уже запечатано/.test(e.message)) finishSeal(); else { say(e.message); if (!/завершено|не налили|допишуть/.test(e.message)) { if (Date.now() < tEnd) startTimer(k); else setTimeout(() => timeUp(k), 3000); } } })
     .finally(() => { sealing = false; });
 }
 $('seal-btn').onclick = () => {
@@ -733,7 +758,7 @@ function tick() {
       if (mine && mine.done > done) done = mine.done;
       if (!$('stage').hidden) {
         drawRoom();
-        if ($('scene').classList.contains('wait') && !s.closed && done + 1 <= s.poured) renderStage(false);
+        if ($('scene').classList.contains('wait') && !s.closed) { if (done + 1 <= s.avail) { renderStage(false); toast('Келих ' + (done + 1) + ' відкрито'); } else waitText(done + 1); }
         if (s.reveal > 0 && (s.closed || done >= s.glasses)) route();
       } else if (!$('finish').hidden) { if (s.reveal > 0) route(); else renderFinish(); }
     } else if (!$('onb').hidden) renderNames();
@@ -765,7 +790,22 @@ $('hostbtn').onclick = () => {
   });
 };
 function ago(ms) { if (!ms) return 'ще не відповідав(ла)'; const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? s + ' с тому' : s < 3600 ? Math.round(s / 60) + ' хв тому' : Math.round(s / 3600) + ' год тому'; }
-function openHost() { $('hostview').hidden = false; $('hostview').textContent = ''; hostTick(); }
+function openHost() { $('hostview').hidden = false; $('hostview').textContent = ''; hostLastMd = -1; api('hostCards', [hostPin], true).then(c => { HC = c || []; }).catch(() => {}).then(hostTick); }
+let HC = [], hostSel = 0, hostLastMd = -1;
+function wineCard(box, c) {
+  const w = el('div', '', box, 'wc');
+  const top = el('div', '', w, 'wctop'); el('span', 'Келих ' + c.n + ' з 8', top, 'cap'); el('span', c.type, top, 'chip');
+  const t = el('h3', c.name, w); el('small', ' ' + c.year, t);
+  el('p', c.prod + ' · ' + c.reg, w, 'wm'); el('p', c.gr + ' · подача ' + c.temp, w, 'wm');
+  el('p', c.say, w, 'wsay');
+  const g = el('div', '', w, 'wgrid');
+  const a = el('div', '', g); el('h5', 'Що відчувається', a); const ul = el('ul', '', a); (c.feel || []).forEach(f => el('li', f, ul));
+  const b = el('div', '', g); el('h5', 'Колір', b); el('p', c.look, b);
+  el('h5', 'Історія', w); el('p', c.story, w);
+  el('h5', 'Відмінність від попереднього', w); el('p', c.vs, w);
+  el('h5', 'Спитай гостей', w); el('p', c.ask, w);
+  if (c.note) el('p', c.note, w, 'wnote');
+}
 function hostErr(e) { toast(e.message); }
 function hostCall(btn, fn, args) { return busy(btn, api(fn, args, true)).then(hostTick).catch(e => { hostErr(e); hostTick(); }); }
 function hostTick() {
@@ -788,6 +828,20 @@ function hostTick() {
     const steps = ['Гра', 'Оцінка', 'Розкриття'], si = h.reveal > 0 ? 2 : (h.closed ? 1 : 0);
     const stp = el('div', '', box, 'steps'); steps.forEach((s, i) => el('span', (i + 1) + '. ' + s, stp, i === si ? 'cur' : i < si ? 'ok' : ''));
     const tip = el('div', '', box, 'todo'); el('b', 'Зараз: ' + phase, tip); el('p', todo, tip);
+    // картка вина: з'являється, коли ВСІ закріплені здали келих
+    const md = h.md || 0, blk = (h.blockers || []);
+    if (md !== hostLastMd) { if (md > 0 && hostLastMd >= 0) toast('Всі здали келих ' + md + '. Картка вина готова'); hostSel = md; hostLastMd = md; }
+    const cbx = el('div', '', box, 'cardbox');
+    if (md >= 1 && HC.length) {
+      const sel = Math.max(1, Math.min(hostSel || md, md));
+      const nav = el('div', '', cbx, 'cnav');
+      const pv = el('button', '◀', nav, 'alt sm'); pv.disabled = sel <= 1; pv.onclick = () => { hostSel = sel - 1; hostTick(); };
+      el('span', 'Картка вина: келих ' + sel + (sel === md ? ' (щойно всі здали)' : ''), nav, 'cnow');
+      const nx = el('button', '▶', nav, 'alt sm'); nx.disabled = sel >= md; nx.onclick = () => { hostSel = sel + 1; hostTick(); };
+      const card = HC.find(x => x.n === sel); if (card) wineCard(cbx, card);
+    } else el('p', 'Картка першого вина з’явиться, коли всі здадуть келих 1.', cbx, 'note left');
+    if (md < G && h.closed === false) el('p', blk.length ? 'Наступний келих відкриється, коли допишуть: ' + blk.join(', ') + '. Хтось завис? Звільни його кнопкою ↺.' : 'Наступний келих уже відкритий.', cbx, 'cwait');
+
     const kp = el('div', '', box, 'kpi');
     [[fin + '/' + N, 'здали все'], [h.avgSec ? (Math.round(h.avgSec / 6) / 10) + ' хв' : '–', 'на келих'], [h.poured + '', 'налито']].forEach(x => { const d = el('div', '', kp); el('b', x[0], d); el('span', x[1], d, 'note'); });
 
@@ -801,8 +855,8 @@ function hostTick() {
       if (n.claimed) { const rb = el('button', '↺', r, 'alt sm'); rb.title = 'Звільнити імʼя'; rb.onclick = () => ask('Звільнити ' + n.name + '?', 'Імʼя можна буде обрати на іншому телефоні. Відповіді лишаються.', 'Звільнити', () => api('releaseName', [hostPin, n.name], true).then(hostTick).catch(hostErr)); } else el('span', '', r);
     });
 
-    el('h4', '1. Налити келихи', box);
-    el('p', 'Гості бачать лише налиті. Налито зараз: ' + h.poured + ' з ' + G + '.', box, 'note left');
+    el('h4', '1. Ліміт келихів (за замовчуванням усі 8)', box);
+    el('p', 'Келихи відкриваються самі, коли всі здали попередній. Тут можна обмежити: зараз дозволено до ' + h.poured + ' з ' + G + '.', box, 'note left');
     const pc = el('div', '', box, 'ctl');
     for (let i = 0; i <= G; i++) { const b = el('button', String(i), pc, i === h.poured ? 'cur' : 'alt'); b.onclick = () => hostCall(b, 'setPour', [hostPin, i]); }
 
