@@ -466,7 +466,7 @@ function renderStage(animateIn) {
   const k = done + 1; drawProg($('prog'), k); drawRoom();
   $('vid').pause(); try { $('vid').load(); } catch (e) {}
   const sc = $('scene'); sc.className = animateIn ? 'in' : ''; opened = false; $('panel').hidden = true; say('');
-  if (st.closed) { sc.classList.add('wait'); $('waittext').textContent = 'Прийом відповідей завершено'; return; }
+  if (st.closed) { sc.classList.add('wait'); $('waittext').textContent = done ? 'Прийом завершено. Чекаємо розкриття' : 'Прийом завершено. Ти не встиг(ла)'; return; }
   if (k > st.poured) { sc.classList.add('wait'); $('waittext').textContent = 'Келих ' + k + ' ще наливають…'; return; }
 }
 $('clip').onclick = () => openBottle();
@@ -601,7 +601,7 @@ function showResults(first) {
       const isOpen = opened.indexOf(g.n) !== -1;
       const c = lastCard = el('div', '', box, 'rc' + (isOpen ? '' : ' cover'));
       const t = el('h3', '', c); el('span', String(g.n), t, 'num ' + (g.n <= 5 ? 'w' : g.n <= 7 ? 'o' : 'r')); el('span', g.wine || ('Келих ' + g.n), t, 'wn');
-      el('p', 'Твоя фантазія', c, 'lbl'); el('p', g.text || '(порожньо)', c, 'mine');
+      el('p', 'Твоя фантазія', c, 'lbl'); el('p', g.text || 'Цей келих без історії', c, g.text ? 'mine' : 'about');
       const det = el('div', '', c, 'det'), inn = el('div', '', det);
       if (g.about) el('p', g.about, inn, 'about');
       if (g.grape) el('p', 'Сорт, який ти назвав(ла): ' + g.grape, inn, 'about');
