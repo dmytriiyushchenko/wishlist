@@ -187,6 +187,12 @@
   .rc .wn { transition: filter .7s var(--ease); }
   .rc.cover .wn { filter: blur(10px); user-select: none; }
   .openwine { margin-top: 16px; animation: pulse 2s ease-in-out infinite; }
+  .nom h3 { margin-bottom: 16px; }
+  .nrow { padding: 12px 0; border-top: 1px solid var(--line); }
+  .nrow b { font-family: var(--serif); font-size: 20px; display: block; }
+  .nrow .nwho { color: var(--lime); font-size: 15px; font-weight: 700; }
+  .nrow p { color: var(--text2); font-size: 15px; margin-top: 4px; }
+  .nrow.mine { background: #d7ff3f14; margin: 0 -12px; padding: 12px; border-radius: var(--r1); border-top-color: transparent; }
   .bigc { text-align: center; box-shadow: inset 0 0 0 1px var(--lime); }
   .bigc h3 { justify-content: center; font-size: 26px; }
   .tag { display: inline-block; background: var(--lime); color: var(--on-lime); font-size: 15px; font-weight: 700; border-radius: 999px; padding: 6px 16px; margin: 4px; }
@@ -224,6 +230,21 @@
   #toast.show { animation: toast 3.2s var(--ease) forwards; }
   @keyframes toast { 0% { transform: translate(-50%, -160%); } 10%, 85% { transform: translate(-50%, 0); } 100% { transform: translate(-50%, -160%); } }
 
+
+  /* ---- пульт: етапи ---- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .steps span { text-align: center; font-size: 13px; font-weight: 700; padding: 8px 4px; border-radius: 99px; background: #ffffff0f; color: var(--text3); }
+  .steps .cur { background: var(--lime); color: var(--on-lime); }
+  .steps .ok { color: var(--lime); box-shadow: inset 0 0 0 1px #d7ff3f55; }
+  .todo { background: var(--s1); border: 1px solid var(--line2); border-radius: var(--r2); padding: 16px; margin-bottom: 8px; }
+  .todo b { font-family: var(--serif); font-size: 20px; display: block; margin-bottom: 4px; }
+  .todo p { color: var(--text2); font-size: 15px; }
+  .note.left { text-align: left; }
+  .eval { background: var(--s1); border: 1px solid var(--line); border-radius: var(--r1); padding: 12px 16px; display: grid; gap: 4px; font-size: 15px; }
+  .eval .ok { color: var(--lime); } .eval .wait { color: var(--text3); }
+  .eval .hint2 { color: var(--warn); margin-top: 8px; font-size: 14px; }
+  .rv { display: grid; gap: 8px; margin-top: 8px; }
+  .rv .rvnow { text-align: center; font-weight: 700; font-size: 17px; padding: 12px; border-radius: var(--r1); background: #ffffff0f; }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .confetti { display: none; } }
 </style>
 </head>
@@ -603,15 +624,26 @@ function showResults(first) {
       (r.titles || []).forEach(t => el('span', t, c, 'tag'));
       if (r.verdict) el('p', r.verdict, c).style.marginTop = '12px';
     }
-    if (r.winner) {
-      const c = el('div', '', box, 'rc bigc');
-      const you = r.winner.name === me;
-      el('h3', you ? '🏆 Це ти, ' + me + '! Пляшка твоя' : '🏆 Переможець: ' + r.winner.name, c);
-      if (r.winner.line) el('p', r.winner.line, c);
-      if (!shownWinner) { shownWinner = true; confetti(you ? 120 : 70); setTimeout(() => confetti(you ? 120 : 70), 700); if (you) setTimeout(() => confetti(100), 1500); if (navigator.vibrate) navigator.vibrate([40, 60, 40, 60, 80]); }
+    if (r.reveal > st.glasses) {
+      const c = el('div', '', box, 'rc nom');
+      el('h3', '🎖 Номінації вечора', c);
+      if (r.nominations && r.nominations.length) r.nominations.forEach(x => {
+        const row = el('div', '', c, 'nrow' + (x.name === me ? ' mine' : ''));
+        el('b', x.title, row); el('span', x.name + (x.name === me ? ' (це ти)' : ''), row, 'nwho'); if (x.why) el('p', x.why, row);
+      });
+      else el('p', 'Claude ще вписує номінації…', c, 'note');
     }
-    if (r.reveal > st.glasses && !r.winner) el('p', 'Claude ще вписує переможця… Сторінка оновиться сама.', box, 'note');
+    if (r.reveal > st.glasses + 1) {
+      const c = el('div', '', box, 'rc bigc');
+      if (r.winner) {
+        const you = r.winner.name === me;
+        el('h3', you ? '🏆 Це ти, ' + me + '! Пляшка твоя' : '🏆 Переможець: ' + r.winner.name, c);
+        if (r.winner.line) el('p', r.winner.line, c);
+        if (!shownWinner) { shownWinner = true; confetti(you ? 120 : 70); setTimeout(() => confetti(you ? 120 : 70), 700); if (you) setTimeout(() => confetti(100), 1500); if (navigator.vibrate) navigator.vibrate([40, 60, 40, 60, 80]); }
+      } else el('p', 'Claude ще вписує переможця…', c, 'note');
+    }
     if (r.reveal <= st.glasses) el('p', 'Наступний келих відкриє Дмитрій. Сторінка оновлюється сама.', box, 'note');
+    else if (r.reveal <= st.glasses + 1) el('p', 'Далі переможець. Сторінка оновлюється сама.', box, 'note');
     const sv = el('button', '💾 Зберегти мої результати', box); sv.style.marginTop = '16px';
     sv.onclick = () => busy(sv, makeCard('Мої результати', me, r.glasses.map(g => ({ head: 'Келих ' + g.n + ' · ' + g.wine, about: g.about, text: g.text, sub: g.pts !== null ? g.pts + ' / 10' : '', comment: g.comment })),
       r.total !== undefined && r.total !== null ? 'Разом: ' + r.total + ' балів' + ((r.titles || []).length ? ' · ' + r.titles.join(' · ') : '') : '').then(saveBlob));
@@ -673,38 +705,84 @@ $('hostbtn').onclick = () => {
 };
 function ago(ms) { if (!ms) return 'ще не відповідав(ла)'; const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? s + ' с тому' : s < 3600 ? Math.round(s / 60) + ' хв тому' : Math.round(s / 3600) + ' год тому'; }
 function openHost() { $('hostview').hidden = false; $('hostview').textContent = ''; hostTick(); }
+function hostErr(e) { toast(e.message); }
+function hostCall(btn, fn, args) { return busy(btn, api(fn, args, true)).then(hostTick).catch(e => { hostErr(e); hostTick(); }); }
 function hostTick() {
   clearTimeout(hostT);
   if ($('hostview').hidden) return;
   api('hostLive', [hostPin], true).then(h => {
-    const v = $('hostview'); v.textContent = ''; const box = el('div', '', v, 'in');
+    const v = $('hostview'), keep = v.scrollTop; v.textContent = ''; const box = el('div', '', v, 'in');
+    const G = st.glasses, N = h.names.length;
+    const played = h.names.filter(n => n.done > 0), fin = h.names.filter(n => n.done >= G).length;
+    const pub = h.published || { names: [], nominations: false, winner: false };
+    const missing = played.filter(n => pub.names.indexOf(n.name) === -1).map(n => n.name);
+    const resReady = played.length > 0 && !missing.length;
+    let phase, todo;
+    if (h.reveal > 0) { phase = 'Розкриття'; todo = h.reveal > G + 1 ? 'Усе показано. Можна святкувати 🎉' : 'Тисни «Далі», коли всі випили й обговорили поточний келих.'; }
+    else if (!h.closed) { phase = 'Гра'; todo = fin === N ? 'Усі здали. Тисни «Закрити прийом і запустити оцінку».' : 'Гості пишуть. Дивись, хто завис. Коли всі здали, закрий прийом.'; }
+    else if (!resReady) { phase = 'Оцінка'; todo = 'Claude оцінює відповіді (кілька хвилин). Якщо за 5 хвилин нічого не змінилось, напиши йому в чаті «закрито».'; }
+    else if (!pub.nominations || !pub.winner) { phase = 'Оцінка'; todo = 'Claude оцінив келихи, ще вписує ' + (!pub.nominations ? 'номінації' : 'переможця') + '.'; }
+    else { phase = 'Готово до розкриття'; todo = 'Усе готове. Тисни «Далі».'; }
     const head = el('h2', '', box); el('span', '', head, 'live'); head.appendChild(document.createTextNode('Пульт ведучого'));
+    const steps = ['Гра', 'Оцінка', 'Розкриття'], si = h.reveal > 0 ? 2 : (h.closed ? 1 : 0);
+    const stp = el('div', '', box, 'steps'); steps.forEach((s, i) => el('span', (i + 1) + '. ' + s, stp, i === si ? 'cur' : i < si ? 'ok' : ''));
+    const tip = el('div', '', box, 'todo'); el('b', 'Зараз: ' + phase, tip); el('p', todo, tip);
     const kp = el('div', '', box, 'kpi');
-    const total = h.names.length, fin = h.names.filter(n => n.done >= st.glasses).length;
-    [[fin + '/' + total, 'здали все'], [h.avgSec ? (Math.round(h.avgSec / 6) / 10) + ' хв' : '–', 'на келих'], [h.poured + '', 'налито']].forEach(x => { const d = el('div', '', kp); el('b', x[0], d); el('span', x[1], d, 'note'); });
+    [[fin + '/' + N, 'здали все'], [h.avgSec ? (Math.round(h.avgSec / 6) / 10) + ' хв' : '–', 'на келих'], [h.poured + '', 'налито']].forEach(x => { const d = el('div', '', kp); el('b', x[0], d); el('span', x[1], d, 'note'); });
+
     el('h4', 'Гості (відповідей не видно)', box);
     h.names.forEach(n => {
-      const idle = n.done < st.glasses && n.last && (Date.now() - n.last) > 240000;
+      const idle = !h.closed && n.done < G && n.last && (Date.now() - n.last) > 240000;
       const r = el('div', '', box, 'hrow' + (idle ? ' idle' : ''));
       const nm = el('div', '', r); el('b', n.name, nm);
-      el('small', n.done >= st.glasses ? 'здав(ла) все ✓' : n.claimed ? ('келих ' + (n.done + 1) + ' · ' + ago(n.last)) : 'ще не зайшов(ла)', nm);
-      const sg = el('div', '', r, 'segs'); for (let i = 1; i <= st.glasses; i++) el('i', '', sg, i <= n.done ? 'ok' : (i === n.done + 1 && n.claimed ? 'cur' : ''));
-      if (n.claimed) { const rb = el('button', '↺', r, 'alt sm'); rb.title = 'Звільнити імʼя'; rb.onclick = () => ask('Звільнити ' + n.name + '?', 'Імʼя можна буде обрати на іншому телефоні. Відповіді лишаються.', 'Звільнити', () => api('releaseName', [hostPin, n.name], true).then(hostTick).catch(() => {})); } else el('span', '', r);
+      el('small', n.done >= G ? 'здав(ла) все ✓' : n.claimed ? ('келих ' + (n.done + 1) + ' · ' + ago(n.last)) : 'ще не зайшов(ла)', nm);
+      const sg = el('div', '', r, 'segs'); for (let i = 1; i <= G; i++) el('i', '', sg, i <= n.done ? 'ok' : (i === n.done + 1 && n.claimed ? 'cur' : ''));
+      if (n.claimed) { const rb = el('button', '↺', r, 'alt sm'); rb.title = 'Звільнити імʼя'; rb.onclick = () => ask('Звільнити ' + n.name + '?', 'Імʼя можна буде обрати на іншому телефоні. Відповіді лишаються.', 'Звільнити', () => api('releaseName', [hostPin, n.name], true).then(hostTick).catch(hostErr)); } else el('span', '', r);
     });
-    el('h4', 'Скільки здали кожен келих', box);
-    const pg = el('div', '', box, 'ctl'); h.perGlass.forEach((c, i) => el('button', (i + 1) + ': ' + c + '/' + total, pg, 'alt'));
-    el('h4', 'Налити келихи (гості бачать тільки налиті)', box);
+
+    el('h4', '1. Налити келихи', box);
+    el('p', 'Гості бачать лише налиті. Налито зараз: ' + h.poured + ' з ' + G + '.', box, 'note left');
     const pc = el('div', '', box, 'ctl');
-    for (let i = 0; i <= st.glasses; i++) { const b = el('button', i === 0 ? 'Жодного' : 'До ' + i, pc, i === h.poured ? 'cur' : 'alt'); b.onclick = () => busy(b, api('setPour', [hostPin, i], true)).then(hostTick); }
-    el('h4', 'Прийом відповідей', box);
-    const ac = el('div', '', box, 'ctl'); const cb = el('button', h.closed ? 'Відкрити прийом' : 'Закрити прийом', ac, 'alt');
-    cb.onclick = () => busy(cb, api('closeTasting', [hostPin, !h.closed], true)).then(hostTick);
-    el('h4', 'Розкриття результатів', box);
-    const rc = el('div', '', box, 'ctl');
-    const rb0 = el('button', 'Сховати', rc, h.reveal === 0 ? 'cur' : 'alt'); rb0.onclick = () => busy(rb0, api('setReveal', [hostPin, 0], true)).then(hostTick);
-    for (let i = 1; i <= st.glasses; i++) { const b = el('button', 'Келих ' + i, rc, i === h.reveal ? 'cur' : ''); b.onclick = () => busy(b, (h.closed ? Promise.resolve() : api('closeTasting', [hostPin, true], true)).then(() => api('setReveal', [hostPin, i], true))).then(hostTick); }
-    const wb = el('button', '🏆 Переможець', rc, h.reveal > st.glasses ? 'cur' : ''); wb.onclick = () => busy(wb, (h.closed ? Promise.resolve() : api('closeTasting', [hostPin, true], true)).then(() => api('setReveal', [hostPin, st.glasses + 1], true))).then(hostTick);
-    const x = el('button', 'Закрити пульт', box, 'alt'); x.style.marginTop = '22px'; x.onclick = () => { $('hostview').hidden = true; clearTimeout(hostT); };
+    for (let i = 0; i <= G; i++) { const b = el('button', String(i), pc, i === h.poured ? 'cur' : 'alt'); b.onclick = () => hostCall(b, 'setPour', [hostPin, i]); }
+
+    el('h4', '2. Прийом відповідей', box);
+    const ac = el('div', '', box, 'ctl');
+    const cb = el('button', h.closed ? 'Відкрити прийом знову' : 'Закрити прийом і запустити оцінку', ac, h.closed ? 'alt' : '');
+    cb.onclick = () => {
+      if (h.closed && h.reveal > 0) return toast('Спершу сховай результати.');
+      if (h.closed) return hostCall(cb, 'closeTasting', [hostPin, false]);
+      const wait = h.names.filter(n => n.claimed && n.done < G).map(n => n.name);
+      const go = () => hostCall(cb, 'closeTasting', [hostPin, true]);
+      if (wait.length) ask('Закрити прийом?', 'Ще не здали все: ' + wait.join(', ') + '. Після закриття вони не зможуть дописати, а Claude почне оцінку.', 'Закрити', go, 'Зачекати'); else go();
+    };
+
+    el('h4', '3. Оцінка Claude', box);
+    const ev = el('div', '', box, 'eval');
+    const line = (ok, text) => el('p', (ok ? '✓ ' : '○ ') + text, ev, ok ? 'ok' : 'wait');
+    played.forEach(n => line(pub.names.indexOf(n.name) !== -1, n.name + ': оцінка' + (pub.names.indexOf(n.name) !== -1 ? ' готова' : ' чекає')));
+    if (!played.length) el('p', 'Ще ніхто не відповідав.', ev, 'wait');
+    line(pub.nominations, 'Номінації'); line(pub.winner, 'Переможець');
+    if (!(resReady && pub.nominations && pub.winner)) el('p', h.closed ? 'Claude оцінює. Сторінка оновиться сама.' : 'Оцінка стартує, коли закриєш прийом.', ev, 'hint2');
+
+    el('h4', '4. Розкриття результатів', box);
+    const labels = ['Нічого не показано'].concat(Array.from({ length: G }, (_, i) => 'Показано келихи: 1–' + (i + 1)), ['Показано номінації', 'Показано переможця']);
+    const rv = el('div', '', box, 'rv');
+    el('div', labels[h.reveal], rv, 'rvnow');
+    const maxStep = G + 2;
+    const nextLabel = h.reveal >= maxStep ? 'Це вже все' : h.reveal < G ? 'Далі: відкрити келих ' + (h.reveal + 1) : h.reveal === G ? 'Далі: номінації' : 'Далі: переможець';
+    const nextBlock = h.reveal === 0 && !resReady ? 'Чекаємо оцінку Claude'
+      : h.reveal === G && !pub.nominations ? 'Чекаємо номінації від Claude'
+      : h.reveal === G + 1 && !pub.winner ? 'Чекаємо переможця від Claude' : '';
+    const nb = el('button', nextBlock || nextLabel, rv);
+    nb.disabled = !!nextBlock || h.reveal >= maxStep;
+    nb.onclick = () => hostCall(nb, 'setReveal', [hostPin, h.reveal + 1]);
+    const bb = el('button', '◀ Назад', rv, 'alt'); bb.disabled = h.reveal === 0;
+    bb.onclick = () => hostCall(bb, 'setReveal', [hostPin, h.reveal - 1]);
+    const hd = el('button', 'Сховати все', rv, 'alt'); hd.disabled = h.reveal === 0;
+    hd.onclick = () => ask('Сховати результати?', 'Гості знову побачать «ще не час». Нічого не втрачається.', 'Сховати', () => api('setReveal', [hostPin, 0], true).then(hostTick).catch(hostErr), 'Ні');
+
+    const x = el('button', 'Закрити пульт', box, 'alt'); x.style.marginTop = '24px'; x.onclick = () => { $('hostview').hidden = true; clearTimeout(hostT); };
+    v.scrollTop = keep;
     hostT = setTimeout(hostTick, 4000);
   }).catch(e => { if (/код|спроб/i.test(e.message)) { hostPin = ''; $('hostview').hidden = true; } else hostT = setTimeout(hostTick, 6000); });
 }
