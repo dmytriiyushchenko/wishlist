@@ -237,11 +237,32 @@
   #hostbtn { letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
   .hero { filter: saturate(1.05) contrast(1.04); }
   main { padding-bottom: 72px; }
+
+  /* ===== кімната, тост, картки-відкриття ===== */
+  .room { display: flex; gap: 9px; justify-content: center; margin: 12px 0 2px; }
+  .rm { width: 34px; height: 34px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--av) var(--p, 0%), #ffffff22 0); }
+  .rm::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #17110f; }
+  .rm span { position: relative; font-size: 13px; font-weight: 800; color: #fff; }
+  .rm.me { box-shadow: 0 0 0 2px #0c0c0c, 0 0 0 3.5px var(--lime); }
+  .rm.me span { color: var(--lime); }
+  .rm.fin::before { background: var(--av); } .rm.fin span { color: #17110f; }
+  .rm.bump { animation: bumpa .9s var(--spring); }
+  @keyframes bumpa { 35% { transform: scale(1.4); } 100% { transform: none; } }
+  #toast { position: fixed; top: 14px; left: 50%; z-index: 60; transform: translate(-50%, -140%); background: #f4e9d8; color: #17110f; font-weight: 700; font-size: 15px; padding: 10px 18px; border-radius: 99px; box-shadow: 0 10px 30px #000a; max-width: 90vw; text-align: center; pointer-events: none; }
+  #toast.show { animation: toast 3.2s var(--ease) forwards; }
+  @keyframes toast { 0% { transform: translate(-50%, -140%); } 10%, 85% { transform: translate(-50%, 0); } 100% { transform: translate(-50%, -140%); } }
+  .rc .det { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .7s var(--ease), opacity .6s .1s; }
+  .rc .det > div { overflow: hidden; min-height: 0; }
+  .rc.cover .det { grid-template-rows: 0fr; opacity: 0; }
+  .rc .wn { transition: filter .7s var(--ease); }
+  .rc.cover .wn { filter: blur(10px); user-select: none; }
+  .openwine { margin-top: 16px; animation: pulse 2s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { body::after { animation: none; } * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .spark, .confetti { display: none; } }
 </style>
 </head>
 <body>
 <div id="loader" hidden></div>
+<div id="toast" role="status"></div>
 <main id="app">
 
   <!-- онбординг -->
@@ -284,8 +305,9 @@
   <section id="stage" class="view" hidden>
     <div id="top"><span id="who"></span><span class="note" id="cntline"></span></div>
     <div id="prog"></div>
+    <div class="room" aria-label="Хто де"></div>
     <div id="scene">
-      <div id="clip" role="button" aria-label="Відкрити пляшку">
+      <div id="clip" role="button" tabindex="0" aria-label="Відкрити пляшку">
         <img id="still" src="still.jpg" alt="">
         <video id="vid" src="open.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
         <i id="flash"></i>
@@ -311,6 +333,7 @@
     <h2>Усе <em>запечатано</em> 🔒</h2>
     <p class="note" style="font-size:17px">Ти дійшов(ла) до кінця. Тепер чекаємо інших.</p>
     <div id="fprog"></div>
+    <div class="room" aria-label="Хто де"></div>
     <img class="cat" src="masha.webp" alt="">
     <p class="note" id="fwait" style="margin-top:14px"></p>
     <div class="stack"><button id="save1">💾 Зберегти мої історії</button></div>
@@ -326,19 +349,7 @@
 <div id="modal" class="modal" hidden><div id="modalbox"></div></div>
 <datalist id="grapes"></datalist>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <g id="bottleart">
-      <path d="M80 18h40v92c0 32 40 42 40 92v178a22 22 0 0 1-22 22H62a22 22 0 0 1-22-22V202c0-50 40-60 40-92z" fill="#15110f" stroke="#ffffff22" stroke-width="2"/>
-      <path d="M78 6h44v52H78z" fill="#2a0f14"/>
-      <rect x="78" y="48" width="44" height="6" fill="#4a1a22"/>
-      <rect x="54" y="236" width="92" height="116" rx="8" fill="#efe6d4"/>
-      <text x="100" y="298" text-anchor="middle" font-size="64" font-weight="800" fill="#15110f" font-family="Georgia,serif">?</text>
-      <text x="100" y="326" text-anchor="middle" font-size="12" letter-spacing="3" fill="#15110f" font-family="system-ui,sans-serif">НАОСЛІП</text>
-      <path d="M52 150v120" stroke="#fff" stroke-opacity=".12" stroke-width="7" stroke-linecap="round"/>
-    </g>
-  </defs>
-</svg>
+
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwWwqSKeWw_Tz9cpON_W8cpC3Qas3KG8uPW6d1Zq5u1AIhTZ7A7dVrEawAciwlGVT8/exec';
@@ -376,7 +387,9 @@ function busy(btn, promise) {
 }
 function el(tag, text, parent, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
 function say(t) { $('msg').textContent = t || ''; }
-function show(id) { ['onb', 'stage', 'finish', 'results'].forEach(v => { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+const VIEWS = ['onb', 'stage', 'finish', 'results'];
+function show(id) { const cur = VIEWS.find(v => !$(v).hidden); VIEWS.forEach(v => { $(v).hidden = v !== id; }); if (cur !== id) window.scrollTo(0, 0); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); if (navigator.vibrate) navigator.vibrate(15); }
 function modal(build) {
   const b = $('modalbox'); b.textContent = ''; build(b, () => { $('modal').hidden = true; }); $('modal').hidden = false;
 }
@@ -424,8 +437,10 @@ document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
   fb.textContent = ok ? 'Так! ШІ шукає не вчені слова, а настрій: чи образ пасує до вина.' : 'Майже: лимонад і море це легко й свіжо. Суть саме така.';
   if (ok) confetti(14);
 });
+let namesSig = '';
 function renderNames() {
-  const box = $('names'); box.textContent = '';
+  const box = $('names'), sig = JSON.stringify(st.names.map(n => [n.name, n.taken])) + me;
+  if (sig === namesSig && box.children.length) return; namesSig = sig; box.textContent = '';
   st.names.forEach(n => {
     const mine = n.name === me;
     const b = document.createElement('button'); b.className = 'alt' + (mine ? ' on' : '') + (n.taken && !mine ? ' gone' : ''); box.appendChild(b);
@@ -448,20 +463,36 @@ function drawProg(box, cur) {
   box.textContent = '';
   for (let i = 1; i <= st.glasses; i++) el('i', '', box, i <= done ? 'ok' : (i === cur ? 'cur' : ''));
 }
+let roomPrev = null;
+function drawRoom() {
+  if (!st || !me) return;
+  document.querySelectorAll('.room').forEach(box => {
+    box.textContent = '';
+    st.names.forEach((n, i) => {
+      const d = el('div', '', box, 'rm' + (n.name === me ? ' me' : '') + (n.done >= st.glasses ? ' fin' : ''));
+      d.style.setProperty('--p', Math.round(n.done / st.glasses * 100) + '%'); d.style.setProperty('--av', AVC[i % AVC.length]);
+      el('span', n.name[0], d); d.title = n.name + ': ' + n.done + ' з ' + st.glasses;
+      if (roomPrev && n.name !== me && n.done > (roomPrev[n.name] || 0)) d.classList.add('bump');
+    });
+  });
+  if (roomPrev) st.names.forEach(n => { if (n.name !== me && n.done > (roomPrev[n.name] || 0)) toast(n.name + (n.done >= st.glasses ? ' здав(ла) усі келихи 🎉' : ' запечатав(ла) келих ' + n.done)); });
+  roomPrev = {}; st.names.forEach(n => { roomPrev[n.name] = n.done; });
+}
 function renderStage(animateIn) {
   show('stage');
   $('who').textContent = me; $('cntline').textContent = done + ' з ' + st.glasses;
-  const k = done + 1; drawProg($('prog'), k);
+  const k = done + 1; drawProg($('prog'), k); drawRoom();
   $('vid').pause(); try { $('vid').load(); } catch (e) {}
   const sc = $('scene'); sc.className = animateIn ? 'in' : ''; opened = false; $('panel').hidden = true; say('');
   if (st.closed) { sc.classList.add('wait'); $('waittext').textContent = 'Прийом відповідей завершено'; return; }
   if (k > st.poured) { sc.classList.add('wait'); $('waittext').textContent = 'Келих ' + k + ' ще наливають…'; return; }
 }
 $('clip').onclick = () => openBottle();
+$('clip').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBottle(); } };
 function openBottle() {
   const k = done + 1;
   if (opened || k > st.poured || st.closed || $('stage').hidden) return;
-  opened = true; const sc = $('scene'); sc.classList.add('open');
+  opened = true; reacted = 0; const sc = $('scene'); sc.classList.add('open');
   const v = $('vid'); v.currentTime = 0; v.addEventListener('playing', () => sc.classList.add('play'), { once: true });
   const pr = v.play(); if (pr && pr.catch) pr.catch(() => sc.classList.add('play'));
   if (navigator.vibrate) navigator.vibrate(30);
@@ -475,8 +506,11 @@ function openBottle() {
   }, 900);
 }
 function bubble(t) { const b = $('bubble'); b.textContent = t; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
+let reacted = 0;
+const REACT = [[8, 'Є початок!'], [45, 'Ммм, цікаво…'], [110, 'Ого, це вже роман 📖']];
 function upd(skipSave) {
   const n = $('ans').value.trim().length;
+  if (!skipSave) REACT.forEach((r, i) => { if (n >= r[0] && reacted <= i) { reacted = i + 1; bubble(r[1]); } });
   $('cnt').textContent = n < 8 ? 'ще ' + (8 - n) + ' символів, щоб запечатати' : n + ' / 500';
   $('seal-btn').disabled = n < 8;
   if (!skipSave) store.set('tn-d-' + me + '-' + (done + 1), { w: $('ans').value, g: $('grape').value });
@@ -486,22 +520,26 @@ $('seal-btn').onclick = () => {
   const k = done + 1, w = $('ans').value.trim(), g = $('grape').value.trim();
   ask('Запечатати келих ' + k + '?', 'Після цього змінити відповідь не можна.', 'Запечатати', () => {
     say('');
-    busy($('seal-btn'), api('submitGlass', [me, token, k, { w: w, g: g }], true)).then(() => {
+    const finishSeal = () => {
       const mine = store.get('tn-m-' + me, []); mine[k - 1] = { w: w, g: g }; store.set('tn-m-' + me, mine);
       store.del('tn-d-' + me + '-' + k);
       done = k; $('panel').hidden = true; $('scene').classList.add('sealed');
-      bubble('Запечатано! 🔒'); confetti(14); drawProg($('prog'), done + 1); $('cntline').textContent = done + ' з ' + st.glasses;
+      bubble('Запечатано! 🔒'); confetti(14); if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+      drawProg($('prog'), done + 1); $('cntline').textContent = done + ' з ' + st.glasses;
       setTimeout(() => { $('scene').classList.add('out'); }, 1500);
       setTimeout(() => { if (done >= st.glasses) route(); else renderStage(true); }, 2200);
-    }).catch(e => say(e.message));
+    };
+    busy($('seal-btn'), api('submitGlass', [me, token, k, { w: w, g: g }], true)).then(finishSeal)
+      .catch(e => { if (/уже запечатано/.test(e.message)) finishSeal(); else say(e.message); });
   }, 'Ще подумаю');
 };
 
 /* ---------- фініш і збереження ---------- */
 function renderFinish() {
   show('finish');
-  const f = $('fprog'); f.textContent = '';
-  for (let i = 0; i < st.glasses; i++) { const x = el('i', '', f); x.style.animationDelay = i * 0.08 + 's'; }
+  const f = $('fprog');
+  if (!f.children.length) for (let i = 0; i < st.glasses; i++) { const x = el('i', '', f); x.style.animationDelay = i * 0.08 + 's'; }
+  drawRoom();
   const left = st.names.filter(n => n.done < st.glasses).length;
   $('fwait').textContent = left ? 'Ще дописують: ' + left + ' з ' + st.names.length : 'Усі здали! Чекаємо на розкриття.';
 }
@@ -566,7 +604,7 @@ function saveBlob(blob) {
 }
 
 /* ---------- результати ---------- */
-let shownWinner = false, lastRes = '';
+let shownWinner = false, lastRes = '', lastCount = 0;
 function showResults(first) {
   show('results'); clearTimeout(resT);
   api('tastingResults', [me, token], true).then(r => {
@@ -575,15 +613,29 @@ function showResults(first) {
     lastRes = sig;
     const box = $('results'); box.textContent = '';
     el('h2', 'Привіт, ' + me + '! Ось що було в келихах', box).style.cssText = 'text-align:center;font-size:24px;margin:8px 0 16px';
+    const opened = store.get('tn-o-' + me, []), prevN = lastCount; lastCount = r.glasses.length;
+    let lastCard = null;
     r.glasses.forEach(g => {
-      const c = el('div', '', box, 'rc');
-      const t = el('h3', '', c); el('span', String(g.n), t, 'num ' + (g.n <= 5 ? 'w' : g.n <= 7 ? 'o' : 'r')); el('span', g.wine || ('Келих ' + g.n), t);
-      if (g.about) el('p', g.about, c, 'about');
+      const isOpen = opened.indexOf(g.n) !== -1;
+      const c = lastCard = el('div', '', box, 'rc' + (isOpen ? '' : ' cover'));
+      const t = el('h3', '', c); el('span', String(g.n), t, 'num ' + (g.n <= 5 ? 'w' : g.n <= 7 ? 'o' : 'r')); el('span', g.wine || ('Келих ' + g.n), t, 'wn');
       el('p', 'Твоя фантазія', c, 'lbl'); el('p', g.text || '(порожньо)', c, 'mine');
-      if (g.grape) el('p', 'Сорт, який ти назвав(ла): ' + g.grape, c, 'about');
-      if (g.comment) { el('p', 'Claude', c, 'lbl'); el('p', g.comment, c); }
-      if (g.pts !== null) el('p', g.pts + ' / 10', c, 'score');
+      const det = el('div', '', c, 'det'), inn = el('div', '', det);
+      if (g.about) el('p', g.about, inn, 'about');
+      if (g.grape) el('p', 'Сорт, який ти назвав(ла): ' + g.grape, inn, 'about');
+      if (g.comment) { el('p', 'Claude', inn, 'lbl'); el('p', g.comment, inn); }
+      const sc = g.pts !== null ? el('p', isOpen ? g.pts + ' / 10' : '0 / 10', inn, 'score') : null;
+      if (!isOpen) {
+        const ob = el('button', '✨ Відкрити вино', c, 'openwine');
+        ob.onclick = () => {
+          opened.push(g.n); store.set('tn-o-' + me, opened); ob.remove(); c.classList.remove('cover');
+          if (navigator.vibrate) navigator.vibrate(20);
+          if (sc) { const t0 = performance.now(); const step = now => { const p = Math.min(1, (now - t0) / 900); sc.textContent = Math.round(g.pts * p) + ' / 10'; if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); setTimeout(() => { sc.textContent = g.pts + ' / 10'; }, 1000); }
+          if (g.pts >= 9) confetti(40);
+        };
+      }
     });
+    if (lastCard && prevN && r.glasses.length > prevN) { toast('Відкрито келих ' + r.glasses.length + ' ✨'); setTimeout(() => lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
     if (r.reveal >= st.glasses) {
       const c = el('div', '', box, 'rc bigc');
       el('h3', 'Твій підсумок: ' + (r.total === null ? '…' : r.total + ' балів'), c);
@@ -592,15 +644,15 @@ function showResults(first) {
     }
     if (r.winner) {
       const c = el('div', '', box, 'rc bigc');
-      el('h3', '🏆 Переможець: ' + r.winner.name, c);
+      const you = r.winner.name === me;
+      el('h3', you ? '🏆 Це ти, ' + me + '! Пляшка твоя' : '🏆 Переможець: ' + r.winner.name, c);
       if (r.winner.line) el('p', r.winner.line, c);
-      if (!shownWinner) { shownWinner = true; confetti(); setTimeout(confetti, 700); }
+      if (!shownWinner) { shownWinner = true; confetti(you ? 120 : 70); setTimeout(() => confetti(you ? 120 : 70), 700); if (you) setTimeout(() => confetti(100), 1500); if (navigator.vibrate) navigator.vibrate([40, 60, 40, 60, 80]); }
     }
     if (r.reveal <= st.glasses) el('p', 'Наступний келих відкриє Дмитрій. Сторінка оновлюється сама.', box, 'note');
     const sv = el('button', '💾 Зберегти мої результати', box); sv.style.marginTop = '16px';
     sv.onclick = () => busy(sv, makeCard('Мої результати', me, r.glasses.map(g => ({ head: 'Келих ' + g.n + ' · ' + g.wine, about: g.about, text: g.text, sub: g.pts !== null ? g.pts + ' / 10' : '', comment: g.comment })),
       r.total !== undefined && r.total !== null ? 'Разом: ' + r.total + ' балів' + ((r.titles || []).length ? ' · ' + r.titles.join(' · ') : '') : '').then(saveBlob));
-    if (first) box.scrollIntoView({ behavior: 'smooth' });
     resT = setTimeout(() => showResults(false), 6000);
   }).catch(e => { resT = setTimeout(() => showResults(false), 6000); });
 }
@@ -613,27 +665,33 @@ function route(fresh) {
   if (done >= st.glasses) return renderFinish();
   renderStage(!!fresh);
 }
+let netFails = 0;
 function tick() {
+  if (document.hidden) return;
   api('tastingStatus', [], true).then(s => {
+    if (netFails >= 3) toast('Звʼязок відновлено');
+    netFails = 0;
     const was = st; st = s;
     if (me) {
       const mine = s.names.find(n => n.name === me); if (mine && mine.done > done) done = mine.done;
       if (!$('stage').hidden) {
+        drawRoom();
         if ($('scene').classList.contains('wait') && !s.closed && done + 1 <= s.poured) renderStage(false);
-        if (s.reveal > 0 && was.reveal === 0) route();
+        if (s.reveal > 0 && (s.closed || done >= s.glasses)) route();
       } else if (!$('finish').hidden) { if (s.reveal > 0) route(); else renderFinish(); }
     } else if (!$('onb').hidden) renderNames();
-  }).catch(() => {});
+  }).catch(() => { if (++netFails === 3) toast('Немає звʼязку. Чекаю…'); });
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st) tick(); });
 function clearLocal() { try { Object.keys(localStorage).filter(k => k.indexOf('tn-') === 0 || k === 'tn').forEach(k => localStorage.removeItem(k)); } catch (e) {} }
 function boot() {
   api('tastingStatus', []).then(s => {
     st = s;
     const sv = store.get('tn', null);
     if (sv && sv.name && sv.token) {
-      return api('claim', [sv.name, sv.token], true).then(r => { me = sv.name; token = sv.token; done = r.done; }).catch(() => { clearLocal(); });
+      return api('claim', [sv.name, sv.token], true).then(r => { me = sv.name; token = sv.token; done = r.done; }).catch(e => { if (/Немає/.test(e.message)) throw e; clearLocal(); });
     }
-  }).then(() => { route(); setInterval(tick, 4000); }).catch(e => { show('onb'); $('onbmsg').textContent = e.message; });
+  }).then(() => { route(); setInterval(tick, 5000); }).catch(e => { show('onb'); $('onbmsg').textContent = e.message + ' Пробую ще раз…'; setTimeout(boot, 3000); });
 }
 
 /* ---------- ведучий ---------- */
@@ -680,8 +738,8 @@ function hostTick() {
     el('h4', 'Розкриття результатів', box);
     const rc = el('div', '', box, 'ctl');
     const rb0 = el('button', 'Сховати', rc, h.reveal === 0 ? 'cur' : 'alt'); rb0.onclick = () => busy(rb0, api('setReveal', [hostPin, 0], true)).then(hostTick);
-    for (let i = 1; i <= st.glasses; i++) { const b = el('button', 'Келих ' + i, rc, i === h.reveal ? 'cur' : ''); b.onclick = () => busy(b, api('setReveal', [hostPin, i], true)).then(hostTick); }
-    const wb = el('button', '🏆 Переможець', rc, h.reveal > st.glasses ? 'cur' : ''); wb.onclick = () => busy(wb, api('setReveal', [hostPin, st.glasses + 1], true)).then(hostTick);
+    for (let i = 1; i <= st.glasses; i++) { const b = el('button', 'Келих ' + i, rc, i === h.reveal ? 'cur' : ''); b.onclick = () => busy(b, (h.closed ? Promise.resolve() : api('closeTasting', [hostPin, true], true)).then(() => api('setReveal', [hostPin, i], true))).then(hostTick); }
+    const wb = el('button', '🏆 Переможець', rc, h.reveal > st.glasses ? 'cur' : ''); wb.onclick = () => busy(wb, (h.closed ? Promise.resolve() : api('closeTasting', [hostPin, true], true)).then(() => api('setReveal', [hostPin, st.glasses + 1], true))).then(hostTick);
     const x = el('button', 'Закрити пульт', box, 'alt'); x.style.marginTop = '22px'; x.onclick = () => { $('hostview').hidden = true; clearTimeout(hostT); };
     hostT = setTimeout(hostTick, 4000);
   }).catch(e => { if (/код|спроб/i.test(e.message)) { hostPin = ''; $('hostview').hidden = true; } else hostT = setTimeout(hostTick, 6000); });
