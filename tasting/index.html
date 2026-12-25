@@ -610,6 +610,7 @@ function showResults(first) {
       if (r.winner.line) el('p', r.winner.line, c);
       if (!shownWinner) { shownWinner = true; confetti(you ? 120 : 70); setTimeout(() => confetti(you ? 120 : 70), 700); if (you) setTimeout(() => confetti(100), 1500); if (navigator.vibrate) navigator.vibrate([40, 60, 40, 60, 80]); }
     }
+    if (r.reveal > st.glasses && !r.winner) el('p', 'Claude ще вписує переможця… Сторінка оновиться сама.', box, 'note');
     if (r.reveal <= st.glasses) el('p', 'Наступний келих відкриє Дмитрій. Сторінка оновлюється сама.', box, 'note');
     const sv = el('button', '💾 Зберегти мої результати', box); sv.style.marginTop = '16px';
     sv.onclick = () => busy(sv, makeCard('Мої результати', me, r.glasses.map(g => ({ head: 'Келих ' + g.n + ' · ' + g.wine, about: g.about, text: g.text, sub: g.pts !== null ? g.pts + ' / 10' : '', comment: g.comment })),
