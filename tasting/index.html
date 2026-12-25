@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Вино наосліп</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: #0c0c0c; color: #fff; margin: 0; padding: 24px 16px 120px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1;
+    background: linear-gradient(#0c0c0c99, #0c0c0cc4), url(bg.jpg) center / cover; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: clamp(44px, 13vw, 76px); text-transform: uppercase; letter-spacing: -.04em; line-height: .92; margin: 0 0 8px; text-align: center; overflow-wrap: anywhere; text-shadow: 0 2px 8px #000; }
+  h1 span { color: #d7ff3f; }
+  h3 { font-size: 22px; margin: 0; }
+  p { margin: 0; }
+  #date { text-align: center; font-weight: 600; letter-spacing: .06em; color: #f4e9d8; font-size: 18px; margin-bottom: 16px; text-shadow: 0 2px 8px #000; }
+  details { border: 1px solid #ffffff1f; border-radius: 18px; padding: 12px; margin: 0 0 20px; background: #0c0c0cc7; }
+  summary { font-weight: 600; cursor: pointer; text-align: center; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ' ▾'; color: #d7ff3f; }
+  details[open] summary::after { content: ' ▴'; }
+  li { margin: 8px 0; }
+  ol { padding-left: 20px; margin: 8px 0 0; }
+  button { font: inherit; font-size: 17px; min-height: 50px; padding: 12px 16px; border-radius: 14px; border: 1px solid #d7ff3f; background: #d7ff3f; color: #000; font-weight: 700; cursor: pointer; width: 100%; touch-action: manipulation; -webkit-appearance: none; }
+  button.alt { background: #0c0c0cc7; color: #fff; border-color: #ffffff3d; }
+  button.alt.on { background: #d7ff3f; color: #000; border-color: #d7ff3f; }
+  button:disabled { opacity: .45; }
+  h2 { font-size: 18px; text-align: center; margin: 24px 0 12px; font-weight: 600; text-shadow: 0 2px 8px #000; }
+  #names { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  #msg { color: #ff8a80; min-height: 1.4em; margin: 10px 0; text-align: center; text-shadow: 0 2px 8px #000; }
+  #glasses { display: grid; gap: 16px; margin-top: 8px; }
+  article { border: 1px solid #ffffff1f; border-radius: 18px; padding: 14px; background: #0c0c0cc7; }
+  article h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .num { width: 38px; height: 38px; border-radius: 50%; background: #d7ff3f; color: #000; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+  .ok { margin-left: auto; color: #d7ff3f; opacity: 0; transition: .2s; }
+  article.full .ok { opacity: 1; }
+  textarea { font: inherit; font-size: 17px; width: 100%; min-height: 96px; resize: vertical; background: #1a1a1a; color: #fff; border: 1px solid #444; border-radius: 14px; padding: 12px 14px; }
+  textarea:focus { outline: 2px solid #d7ff3f; border-color: #d7ff3f; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #0c0c0cf0; border-top: 1px solid #ffffff1f; display: flex; gap: 12px; align-items: center; justify-content: center; z-index: 5; }
+  #bar b { white-space: nowrap; font-size: 18px; }
+  #bar button { max-width: 320px; }
+  .q { font-weight: 600; margin: 16px 0 8px; }
+  .q small { font-weight: 400; color: #bbb; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { width: auto; min-height: 44px; padding: 8px 14px; font-size: 16px; font-weight: 600; border-radius: 999px; background: #1a1a1a; color: #fff; border: 1px solid #444; }
+  .chip.on { background: #d7ff3f; color: #000; border-color: #d7ff3f; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; border: 1px solid #ffffff55; }
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .scale .chip { padding: 8px 0; width: 100%; border-radius: 12px; }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; color: #bbb; margin-top: 4px; }
+  input.grape { font: inherit; font-size: 17px; width: 100%; min-height: 50px; background: #1a1a1a; color: #fff; border: 1px solid #444; border-radius: 14px; padding: 12px 14px; }
+  details.g > summary { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; text-align: left; }
+  details.g > summary::after { content: none; }
+  details.g > summary .ok { margin-left: auto; }
+  .pts { font-size: 14px; color: #ddd; }
+  .pts li { margin: 4px 0; }
+  #quip { position: fixed; right: 12px; bottom: 150px; z-index: 6; max-width: 230px; background: #d7ff3f; color: #000; font-weight: 700; padding: 10px 14px; border-radius: 18px 18px 4px 18px; box-shadow: 0 6px 20px #000a; animation: pop .35s ease-out both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.9); } }
+  .rc { border: 1px solid #ffffff1f; border-radius: 18px; padding: 16px; background: #0c0c0cc7; margin-bottom: 16px; animation: rise .5s ease-out both; }
+  .rc h3 { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+  .rc .about { color: #bbb; font-size: 14px; margin-bottom: 12px; }
+  .rc .lbl { color: #d7ff3f; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 12px; }
+  .rc .mine { font-style: italic; white-space: pre-wrap; }
+  .rc .score { font-size: 28px; font-weight: 800; color: #d7ff3f; text-align: right; }
+  .big { text-align: center; border-color: #d7ff3f; }
+  .big h3 { justify-content: center; font-size: 26px; }
+  .tag { display: inline-block; background: #d7ff3f; color: #000; font-weight: 700; border-radius: 999px; padding: 6px 14px; margin: 4px; }
+  #host { position: fixed; top: 0; left: 0; right: 0; z-index: 9; background: #1a1a1af5; border-bottom: 2px solid #d7ff3f; padding: 8px; }
+  #host .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  #host button { width: auto; min-height: 38px; padding: 6px 12px; font-size: 14px; }
+  body.hosting { padding-top: 190px; }
+  #host p { text-align: center; font-size: 13px; margin-bottom: 6px; }
+  .note { font-size: 14px; color: #bbb; text-align: center; margin-top: 12px; }
+  [hidden] { display: none !important; }
+  .modal { position: fixed; inset: 0; z-index: 10; background: #000000b3; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal > div { background: #141414; border: 1px solid #ffffff1f; border-radius: 18px; padding: 24px; max-width: 360px; width: 100%; text-align: center; display: grid; gap: 14px; }
+  #loader { position: fixed; inset: 0; z-index: 12; background: #000000b3; display: flex; align-items: center; justify-content: center; }
+  #loader::after { content: ''; width: 56px; height: 56px; border-radius: 50%; border: 5px solid #ffffff33; border-top-color: #d7ff3f; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spark { position: fixed; z-index: -1; width: 6px; height: 6px; border-radius: 50%; background: #ffd58a; box-shadow: 0 0 10px 4px #ffb34788; opacity: .15; pointer-events: none; animation: twinkle ease-in-out infinite alternate; }
+  @keyframes twinkle { to { opacity: .9; } }
+  .confetti { position: fixed; z-index: 11; width: 8px; height: 12px; pointer-events: none; }
+  #glasses.enter article { animation: rise .5s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+  #masha { position: fixed; right: 0; bottom: 84px; width: clamp(130px, 38vw, 220px); height: auto; filter: drop-shadow(0 0 14px #000a); z-index: 2; pointer-events: none; transform: translateX(105%); animation: peek 9s ease-in-out 3s infinite; }
+  @keyframes peek { 0%, 100% { transform: translateX(105%); } 7%, 40% { transform: translateX(2%); } 47% { transform: translateX(105%); } }
+  @media (prefers-reduced-motion: reduce) { .spark, #masha, .confetti { display: none; } #glasses.enter article { animation: none; } }
+</style>
+</head>
+<body>
+<div id="loader" role="status" aria-label="Завантаження" hidden></div>
+<div id="popup" class="modal" role="dialog" aria-modal="true" hidden>
+  <div>
+    <h3 id="popup-title"></h3>
+    <p id="popup-text"></p>
+    <button type="button" id="popup-ok">Добре</button>
+    <button type="button" class="alt" id="popup-no" hidden>Скасувати</button>
+  </div>
+</div>
+<img id="masha" alt="" aria-hidden="true" src="masha.webp">
+<main>
+  <h1>Вино<br><span>наосліп</span></h1>
+  <p id="date">ДР · 26.12 · 8 келихів · 1 пляшка в призі</p>
+  <details id="help" open>
+    <summary>Як це працює?</summary>
+    <ol>
+      <li>Обери себе в списку, реєстрація не потрібна.</li>
+      <li>Відпий із келиха, <b>закрий очі</b> і дай уяві волю: куди він тебе переносить? Яке це місце, пора року, музика, людина чи спогад?</li>
+      <li>Нема правильних і хибних відповідей, і знати про вино нічого не треба. Чим яскравіше й щиріше, тим цікавіше.</li>
+      <li>Claude, штучний інтелект, прочитає всі історії й вирішить, чия фантазія найточніше передала характер келиха. Автор забере <b>дев'яту пляшку</b>.</li>
+      <li>Якщо раптом здогадуєшся про сорт, дописуй, це бонус.</li>
+    </ol>
+  </details>
+  <h2 id="pick-title">Хто ти?</h2>
+  <div id="names"></div>
+  <p id="msg"></p>
+  <section id="results" hidden></section>
+  <section id="form" hidden>
+    <h2 id="who"></h2>
+    <div id="glasses"></div>
+    <p class="note">Чернетка зберігається на цьому телефоні, нічого не втратиш, якщо закриєш сторінку.</p>
+  </section>
+</main>
+<div id="host" hidden></div>
+<div id="quip" hidden></div>
+<div id="bar" hidden><b id="count"></b><button type="button" id="send" disabled>Надіслати</button></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwWwqSKeWw_Tz9cpON_W8cpC3Qas3KG8uPW6d1Zq5u1AIhTZ7A7dVrEawAciwlGVT8/exec';
+const $ = id => document.getElementById(id);
+let st = null, me = '', texts = [];
+
+function api(fn, args, quiet) {
+  if (!quiet) $('loader').hidden = false;
+  return fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn, args }) })
+    .then(r => r.json(), () => { throw new Error('Немає звʼязку. Спробуй ще раз.'); })
+    .then(r => { if (!r.ok) throw new Error(r.error); return r.result; })
+    .finally(() => { if (!quiet) $('loader').hidden = true; });
+}
+function el(tag, text, parent) { const e = document.createElement(tag); if (text) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+function say(t) { $('msg').textContent = t || ''; }
+
+function modal(title, text, okLabel, onOk, cancel) {
+  $('popup-title').textContent = title; $('popup-text').textContent = text;
+  $('popup-ok').textContent = okLabel; $('popup-no').hidden = !cancel;
+  $('popup').hidden = false;
+  $('popup-ok').onclick = () => { $('popup').hidden = true; onOk && onOk(); };
+  $('popup-no').onclick = () => { $('popup').hidden = true; };
+}
+
+for (let i = 0; i < 18; i++) {
+  const d = el('i', '', document.body); d.className = 'spark';
+  d.style.cssText = 'left:' + Math.random() * 98 + '%;top:' + Math.random() * 92 + '%;animation-duration:' + (1.2 + Math.random() * 2.5) + 's;animation-delay:-' + Math.random() * 3 + 's';
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 70; i++) {
+    const c = el('i', '', document.body); c.className = 'confetti';
+    c.style.cssText = 'left:50%;top:45%;background:' + ['#d7ff3f', '#ff7ab2', '#6bdfff', '#ffb347', '#fff'][i % 5];
+    const x = (Math.random() - .5) * innerWidth, y = (Math.random() - .8) * innerHeight * .7;
+    c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + Math.random() * 540 + 'deg)', opacity: 1, offset: .6 },
+      { transform: 'translate(' + x * 1.2 + 'px,' + (y + 260) + 'px) rotate(720deg)', opacity: 0 }],
+      { duration: 1100 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => c.remove();
+  }
+}
+
+const HOST = new URLSearchParams(location.search).get('host') || '';
+const QUIPS = ['Мур, а ти романтик 🐾', 'О, оце вже історія!', 'Я б теж так сказала, але я кіт', 'Ого, фантазія пішла', 'Записала. Нікому не покажу 🙊', 'Ще келих? Я підтримую 🍷', 'Мяв, це небанально'];
+let quipTimer = 0;
+function quip() {
+  const q = $('quip'); q.textContent = QUIPS[Math.floor(Math.random() * QUIPS.length)];
+  q.hidden = false; q.style.animation = 'none'; void q.offsetWidth; q.style.animation = '';
+  clearTimeout(quipTimer); quipTimer = setTimeout(() => { q.hidden = true; }, 3200);
+}
+const key = () => 'tasting3:' + me;
+const STARTERS = [['🌅', 'Де я зараз'], ['🎨', 'Колір'], ['🎵', 'Музика'], ['🧑', 'Хто це, якби був людиною'], ['👅', 'Смак']];
+const GRAPES = ['Riesling', 'Chardonnay', 'Pinot Noir', 'Pinot Gris', 'Pinot Blanc', 'Sauvignon Blanc', 'Gewurztraminer', 'Muscat', 'Macabeo', 'Ugni Blanc', 'Sylvaner', 'Chenin', 'Grenache', 'Syrah', 'Merlot', 'Cabernet', 'Gamay', 'Cinsault'];
+const blank = () => ({ w: '', g: '' });
+const done = x => x.w.trim().length >= 8;
+function saveDraft() { try { localStorage.setItem(key(), JSON.stringify(texts)); } catch (e) {} }
+function loadDraft() { try { const d = JSON.parse(localStorage.getItem(key())); if (Array.isArray(d) && d.length === st.glasses) return d.map(x => Object.assign(blank(), x)); } catch (e) {} return Array.from({ length: st.glasses }, blank); }
+
+function renderNames() {
+  const box = $('names'); box.textContent = '';
+  st.names.forEach(n => {
+    const b = el('button', n.name + (n.done ? ' ✓' : ''), box);
+    b.className = 'alt' + (n.name === me ? ' on' : '');
+    b.onclick = () => pick(n.name);
+  });
+}
+function count() {
+  const n = texts.filter(done).length;
+  $('count').textContent = n + ' / ' + st.glasses;
+  $('send').disabled = n < st.glasses || st.closed;
+}
+
+function pick(name) {
+  me = name; say(''); renderNames();
+  if (st.reveal > 0) return showResults(true);
+  texts = loadDraft();
+  $('who').textContent = 'Привіт, ' + name + '! Дай уяві волю';
+  const box = $('glasses'); box.textContent = '';
+  const firstOpen = Math.max(0, texts.findIndex(x => !done(x)));
+  for (let i = 0; i < st.glasses; i++) {
+    const x = texts[i];
+    const a = el('article', '', box);
+    const d = el('details', '', a); d.className = 'g'; d.open = i === firstOpen;
+    const sm = el('summary', '', d);
+    el('span', String(i + 1), sm).className = 'num'; el('span', 'Келих ' + (i + 1), sm); el('span', '✓', sm).className = 'ok';
+    let was = done(x);
+    const change = () => { const now = done(x); a.classList.toggle('full', now); if (now && !was) quip(); was = now; count(); saveDraft(); };
+
+    question(d, 'Куди тебе переносить цей келих?', 'Підказки нижче: торкнись, щоб додати рядок.');
+    const t = el('textarea', '', d); t.value = x.w; t.maxLength = 500; t.setAttribute('aria-label', 'Келих ' + (i + 1));
+    t.placeholder = 'Місце, пора року, музика, смак дитинства… що завгодно';
+    t.oninput = () => { x.w = t.value; change(); };
+    const row = el('div', '', d); row.className = 'chips'; row.style.marginTop = '8px';
+    STARTERS.forEach(s => {
+      const b = el('button', s[0] + ' ' + s[1], row); b.type = 'button'; b.className = 'chip';
+      b.onclick = () => {
+        t.value = (t.value.trim() ? t.value.replace(/\s*$/, '\n') : '') + s[1] + ': ';
+        x.w = t.value; change(); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+      };
+    });
+
+    question(d, 'Може, здогадуєшся про сорт?', 'Не обов\u2019язково, це бонус.');
+    const g = el('input', '', d); g.className = 'grape'; g.value = x.g; g.maxLength = 40; g.setAttribute('list', 'grapes'); g.placeholder = 'Наприклад: Riesling';
+    g.oninput = () => { x.g = g.value; change(); };
+    a.classList.toggle('full', done(x));
+  }
+  if (!$('grapes')) { const dl = el('datalist', '', document.body); dl.id = 'grapes'; GRAPES.forEach(v => { el('option', '', dl).value = v; }); }
+  box.className = 'enter'; $('form').hidden = false; $('bar').hidden = false; count();
+  $('form').scrollIntoView({ behavior: 'smooth' });
+}
+function question(parent, text, hint) { const q = el('p', text + ' ', parent); q.className = 'q'; if (hint) el('small', hint, q); return q; }
+
+
+let poll = 0, shownWinner = false;
+function showResults(scroll) {
+  $('form').hidden = true; $('bar').hidden = true; $('results').hidden = false;
+  clearTimeout(poll);
+  api('tastingResults', [me], !scroll).then(r => {
+    const box = $('results'); box.textContent = '';
+    el('h2', 'Привіт, ' + me + '! Ось що було в келихах', box);
+    r.glasses.forEach(g => {
+      const c = el('div', '', box); c.className = 'rc';
+      const t = el('h3', '', c); el('span', String(g.n), t).className = 'num'; el('span', g.wine || ('Келих ' + g.n), t);
+      if (g.about) el('p', g.about, c).className = 'about';
+      el('p', 'Твоя фантазія', c).className = 'lbl';
+      el('p', g.text || '(порожньо)', c).className = 'mine';
+      if (g.grape) el('p', 'Сорт, який ти назвав(ла): ' + g.grape, c).className = 'about';
+      if (g.comment) { el('p', 'Claude', c).className = 'lbl'; el('p', g.comment, c); }
+      if (g.pts !== null) el('p', g.pts + ' / 10', c).className = 'score';
+    });
+    if (r.reveal >= st.glasses) {
+      const c = el('div', '', box); c.className = 'rc big';
+      el('h3', 'Твій підсумок: ' + (r.total === null ? '…' : r.total + ' балів'), c);
+      (r.titles || []).forEach(t => el('span', t, c).className = 'tag');
+      if (r.verdict) el('p', r.verdict, c).style.marginTop = '12px';
+    }
+    if (r.winner) {
+      const c = el('div', '', box); c.className = 'rc big';
+      el('h3', '🏆 Переможець: ' + r.winner.name, c);
+      if (r.winner.line) el('p', r.winner.line, c);
+      if (!shownWinner) { shownWinner = true; confetti(); setTimeout(confetti, 700); }
+    }
+    if (r.reveal <= st.glasses) el('p', 'Наступний келих відкриє Дмитрій. Сторінка оновлюється сама.', box).className = 'note';
+    if (scroll) box.scrollIntoView({ behavior: 'smooth' });
+    poll = setTimeout(() => showResults(false), 6000);
+  }).catch(e => { say(e.message); poll = setTimeout(() => showResults(false), 6000); });
+}
+
+function hostPanel() {
+  if (!HOST) return;
+  document.body.classList.add('hosting');
+  const box = $('host'); box.hidden = false; box.textContent = '';
+  el('p', 'Пульт ведучого · відкрито: ' + st.reveal + ' · прийом ' + (st.closed ? 'закрито' : 'відкрито'), box);
+  const row = el('div', '', box); row.className = 'row';
+  const b = (label, fn, args, alt) => { const x = el('button', label, row); x.type = 'button'; if (alt) x.className = 'alt'; x.onclick = () => api(fn, [HOST, ...args], false).then(() => load()).catch(e => say(e.message)); };
+  b(st.closed ? 'Відкрити прийом' : 'Закрити прийом', 'closeTasting', [!st.closed], true);
+  b('Сховати все', 'setReveal', [0], true);
+  for (let n = 1; n <= st.glasses; n++) b('Келих ' + n, 'setReveal', [n]);
+  b('🏆 Переможець', 'setReveal', [st.glasses + 1]);
+}
+
+function send() {
+  const clean = texts.map(x => ({ w: x.w.trim(), g: x.g.trim() }));
+  const go = () => api('submitTasting', [me, clean]).then(() => {
+    confetti(); try { localStorage.removeItem(key()); } catch (e) {}
+    modal('Дякую, ' + me + '! 🍷', 'Відповіді прийнято. Результати оголошу, коли здадуть усі.', 'Добре', () => load());
+  }).catch(e => say(e.message));
+  const was = st.names.find(n => n.name === me).done;
+  if (was) modal('Ти вже здавав(ла)', 'Твої попередні відповіді буде замінено. Продовжити?', 'Замінити', go, true); else go();
+}
+$('send').onclick = send;
+
+function load() {
+  return api('tastingStatus', []).then(s => {
+    st = s; renderNames(); hostPanel();
+    if (s.reveal > 0 && me) showResults(false);
+    else if (s.closed) say('Прийом відповідей завершено. Скоро розкриємо келихи!');
+    if (me && !$('form').hidden) count();
+  }).catch(e => say(e.message));
+}
+load();
+</script>
+</body>
+</html>
