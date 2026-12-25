@@ -153,8 +153,8 @@
   @keyframes panelin { from { opacity: 0; transform: translateY(32px); } }
   #panel::before, #panel::after { content: ''; position: absolute; top: 44px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
   #panel::before { left: -9px; } #panel::after { right: -9px; }
-  #qnum { display: block; color: var(--lime); padding: 0 0 16px; margin-bottom: 16px; border-bottom: 1px dashed var(--line2); }
-  #qtext { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 24px; line-height: 1.25; margin-bottom: 16px; overflow-wrap: anywhere; }
+  #qnum { display: block; text-align: center; color: var(--lime); padding: 0 0 16px; margin-bottom: 16px; border-bottom: 1px dashed var(--line2); }
+  #qtext { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 28px; line-height: 1.2; text-align: center; margin-bottom: 16px; overflow-wrap: anywhere; }
   textarea, input.grape { font: inherit; font-size: 17px; width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line2); border-radius: var(--r1); padding: 12px 16px; caret-color: var(--lime); }
   textarea { min-height: 128px; resize: vertical; }
   textarea:focus, input.grape:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px #d7ff3f26; }
@@ -288,7 +288,7 @@
     <div id="panel" hidden>
       <p id="qnum"></p>
       <p id="qtext"></p>
-      <textarea id="ans" maxlength="500" placeholder="Пиши що завгодно, це тільки твоє…" aria-label="Твоя відповідь"></textarea>
+      <textarea id="ans" maxlength="500" placeholder="Запах, смак, на що схоже, що уявляєш…" aria-label="Твоя відповідь"></textarea>
       <p id="cnt"></p>
       <details class="more"><summary>Здогадуєшся про сорт? (бонус)</summary><input class="grape" id="grape" list="grapes" maxlength="40" placeholder="Наприклад: Riesling"></details>
       <button id="seal-btn" disabled>Запечатати відповідь</button>
@@ -321,18 +321,15 @@
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwWwqSKeWw_Tz9cpON_W8cpC3Qas3KG8uPW6d1Zq5u1AIhTZ7A7dVrEawAciwlGVT8/exec';
 const $ = id => document.getElementById(id);
-const PROMPTS = [
-  'Що за кімната за дверима цього келиха?',
-  'Якби це була країна, то яка?',
-  'Кого з друзів нагадує цей келих?',
-  'Який перший рядок пісні про нього?',
-  'Яка за вікном погода, коли ти це п\u2019єш?',
-  'Якби це був фільм, то який жанр і яка сцена?',
-  'Що б ти з\u2019їв(ла) поруч із цим келихом?',
-  'Що б ти сказав(ла) йому на побаченні?'
-];
+const QUESTION = 'Опиши це вино';
 const GRAPES = ['Riesling', 'Chardonnay', 'Pinot Noir', 'Pinot Gris', 'Pinot Blanc', 'Sauvignon Blanc', 'Gewurztraminer', 'Muscat', 'Macabeo', 'Ugni Blanc', 'Sylvaner', 'Chenin', 'Grenache', 'Syrah', 'Merlot', 'Cabernet', 'Gamay', 'Cinsault'];
 const AVC = ['#d7ff3f', '#ffb347', '#ff9bb5', '#7fe0ff', '#c4a3ff', '#9dffb0', '#ffd479'];
+let claimedAt = 0;
+function loggedOut(msg) {
+  clearTimeout(resT); clearTimeout(hostT); clearLocal(); me = ''; token = ''; done = 0; roomPrev = null; lastRes = ''; lastCount = 0; shownWinner = false;
+  $('modal').hidden = true; route();
+  if (msg) { $('onbmsg').textContent = msg; goSlide(3); }
+}
 let st = null, me = '', token = '', done = 0, opened = false, resT = 0, hostT = 0, hostPin = '';
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -346,6 +343,7 @@ function api(fn, args, quiet) {
   return fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fn, args }) })
     .then(r => r.json(), () => { throw new Error('Немає звʼязку. Спробуй ще раз.'); })
     .then(r => { if (!r.ok) throw new Error(r.error); return r.result; })
+    .catch(e => { if (me && /закріплене за іншим|обране на іншому/.test(e.message)) { loggedOut('Дмитрій звільнив твоє імʼя. Обери його ще раз.'); } throw e; })
     .finally(() => { if (!quiet) $('loader').hidden = true; });
 }
 function busy(btn, promise) {
@@ -416,7 +414,7 @@ function chooseName(n) {
   $('onbmsg').textContent = '';
   if (n.taken) { $('onbmsg').textContent = n.name + ' уже в грі на іншому телефоні. Якщо це ти, попроси Дмитрія звільнити імʼя.'; return; }
   ask('Це точно ти, ' + n.name + '?', 'Імʼя закріпиться за цим телефоном.', 'Так, це я', () => {
-    api('claim', [n.name, '']).then(r => { clearLocal(); me = n.name; token = r.token; done = r.done; store.set('tn', { name: me, token: token }); route(true); })
+    api('claim', [n.name, '']).then(r => { clearLocal(); claimedAt = Date.now(); me = n.name; token = r.token; done = r.done; store.set('tn', { name: me, token: token }); route(true); })
       .catch(e => { $('onbmsg').textContent = e.message; });
   }, 'Ні');
 }
@@ -463,7 +461,7 @@ function openBottle() {
   const dr = store.get('tn-d-' + me + '-' + k, { w: '', g: '' });
   setTimeout(() => {
     $('qnum').textContent = 'Келих ' + String(k).padStart(2, '0') + ' / ' + String(st.glasses).padStart(2, '0');
-    $('qtext').textContent = PROMPTS[k - 1];
+    $('qtext').textContent = QUESTION;
     $('ans').value = dr.w; $('grape').value = dr.g; upd(true); $('panel').hidden = false;
     $('panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, 900);
@@ -636,7 +634,9 @@ function tick() {
     netFails = 0;
     const was = st; st = s;
     if (me) {
-      const mine = s.names.find(n => n.name === me); if (mine && mine.done > done) done = mine.done;
+      const mine = s.names.find(n => n.name === me);
+      if (mine && !mine.taken && Date.now() - claimedAt > 10000) { loggedOut('Дмитрій звільнив твоє імʼя. Обери його ще раз.'); return; }
+      if (mine && mine.done > done) done = mine.done;
       if (!$('stage').hidden) {
         drawRoom();
         if ($('scene').classList.contains('wait') && !s.closed && done + 1 <= s.poured) renderStage(false);
@@ -652,7 +652,7 @@ function boot() {
     st = s;
     const sv = store.get('tn', null);
     if (sv && sv.name && sv.token) {
-      return api('claim', [sv.name, sv.token], true).then(r => { me = sv.name; token = sv.token; done = r.done; }).catch(e => { if (/Немає/.test(e.message)) throw e; clearLocal(); });
+      return api('claim', [sv.name, sv.token], true).then(r => { claimedAt = Date.now(); me = sv.name; token = sv.token; done = r.done; }).catch(e => { if (/Немає/.test(e.message)) throw e; clearLocal(); });
     }
   }).then(() => { route(); setInterval(tick, 5000); }).catch(e => { show('onb'); $('onbmsg').textContent = e.message + ' Пробую ще раз…'; setTimeout(boot, 3000); });
 }
