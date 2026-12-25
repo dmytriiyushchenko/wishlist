@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0c0c0c">
+<meta name="theme-color" content="#0d0a09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Вино наосліп">
+<link rel="apple-touch-icon" href="icon.png">
 <title>Вино наосліп</title>
 <style>
   /* ============ ДИЗАЙН-СИСТЕМА ============
@@ -29,7 +34,7 @@
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
   p { margin: 0; overflow-wrap: break-word; }
   h1, h2, h3, h4 { margin: 0; }
-  main { max-width: 520px; margin: 0 auto; min-height: 100dvh; padding: var(--pad) var(--pad) calc(72px + env(safe-area-inset-bottom)); position: relative; }
+  main { max-width: 520px; margin: 0 auto; min-height: 100dvh; padding: calc(var(--pad) + env(safe-area-inset-top)) var(--pad) calc(72px + env(safe-area-inset-bottom)); position: relative; }
   [hidden] { display: none !important; }
 
   /* ---- типографіка ---- */
@@ -790,7 +795,7 @@ $('hostbtn').onclick = () => {
   });
 };
 function ago(ms) { if (!ms) return 'ще не відповідав(ла)'; const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? s + ' с тому' : s < 3600 ? Math.round(s / 60) + ' хв тому' : Math.round(s / 3600) + ' год тому'; }
-function openHost() { $('hostview').hidden = false; $('hostview').textContent = ''; hostLastMd = -1; api('hostCards', [hostPin], true).then(c => { HC = c || []; }).catch(() => {}).then(hostTick); }
+function openHost() { $('hostview').hidden = false; $('hostview').textContent = ''; hostLastMd = -1; hostSig = ''; api('hostCards', [hostPin], true).then(c => { HC = c || []; }).catch(() => {}).then(hostTick); }
 let HC = [], hostSel = 0, hostLastMd = -1;
 function wineCard(box, c) {
   const w = el('div', '', box, 'wc');
@@ -807,11 +812,15 @@ function wineCard(box, c) {
   if (c.note) el('p', c.note, w, 'wnote');
 }
 function hostErr(e) { toast(e.message); }
-function hostCall(btn, fn, args) { return busy(btn, api(fn, args, true)).then(hostTick).catch(e => { hostErr(e); hostTick(); }); }
+function hostCall(btn, fn, args) { return busy(btn, api(fn, args, true)).then(() => { hostSig = ''; hostTick(); }).catch(e => { hostErr(e); hostTick(); }); }
+let hostSig = '', hostSigAt = 0;
 function hostTick() {
   clearTimeout(hostT);
   if ($('hostview').hidden) return;
   api('hostLive', [hostPin], true).then(h => {
+    const sig = JSON.stringify([h.names.map(n => [n.name, n.done, n.claimed, Math.floor((n.last || 0) / 30000)]), h.perGlass, h.closed, h.poured, h.reveal, h.published, h.avail, h.blockers, h.md, h.avgSec, hostSel, HC.length]);
+    if (sig === hostSig && Date.now() - hostSigAt < 25000 && $('hostview').firstChild) { hostT = setTimeout(hostTick, 4000); return; }
+    hostSig = sig; hostSigAt = Date.now();
     const v = $('hostview'), keep = v.scrollTop; v.textContent = ''; const box = el('div', '', v, 'in');
     const G = st.glasses, N = h.names.length;
     const played = h.names.filter(n => n.done > 0), fin = h.names.filter(n => n.done >= G).length;
@@ -820,7 +829,7 @@ function hostTick() {
     const resReady = played.length > 0 && !missing.length;
     let phase, todo;
     if (h.reveal > 0) { phase = 'Розкриття'; todo = h.reveal > G + 1 ? 'Усе показано. Можна святкувати 🎉' : 'Тисни «Далі», коли всі випили й обговорили поточний келих.'; }
-    else if (!h.closed) { phase = 'Гра'; todo = fin === N ? 'Усі здали. Тисни «Закрити прийом і запустити оцінку».' : 'Гості пишуть. Дивись, хто завис. Коли всі здали, закрий прийом.'; }
+    else if (!h.closed) { phase = 'Гра'; todo = (h.names.some(n => n.claimed) && h.names.filter(n => n.claimed).every(n => n.done >= G)) ? 'Усі, хто грає, здали. Тисни «Закрити прийом і запустити оцінку».' : 'Гості пишуть. Дивись, хто завис. Коли всі здали, закрий прийом.'; }
     else if (!resReady) { phase = 'Оцінка'; todo = 'Claude оцінює відповіді (кілька хвилин). Якщо за 5 хвилин нічого не змінилось, напиши йому в чаті «закрито».'; }
     else if (!pub.nominations || !pub.winner) { phase = 'Оцінка'; todo = 'Claude оцінив келихи, ще вписує ' + (!pub.nominations ? 'номінації' : 'переможця') + '.'; }
     else { phase = 'Готово до розкриття'; todo = 'Усе готове. Тисни «Далі».'; }
