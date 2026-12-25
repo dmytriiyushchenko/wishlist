@@ -8,11 +8,11 @@
 <title>Вино наосліп</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  :root { --lime: #d7ff3f; --ink: #0c0c0c; --card: #120e0e99; --line: #ffffff1f; --ease: cubic-bezier(.32,.72,0,1); --spring: cubic-bezier(.34,1.4,.64,1); --r: 24px; --pad: 20px; }
+  :root { --lime: #d7ff3f; --ink: #0c0c0c; --card: #120e0ee6; --line: #ffffff1f; --ease: cubic-bezier(.32,.72,0,1); --spring: cubic-bezier(.34,1.4,.64,1); --r: 24px; --pad: 20px; }
   html, body { height: 100%; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; font-variant-numeric: tabular-nums; background: var(--ink); color: #fff; margin: 0; line-height: 1.5; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
   body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(#0c0c0c99, #0c0c0cd6), url(bg.jpg) center / cover; }
-  p { margin: 0; }
+  p { margin: 0; overflow-wrap: break-word; }
   h1, h2, h3 { margin: 0; }
   main { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: var(--pad) var(--pad) calc(64px + env(safe-area-inset-bottom)); position: relative; }
   [hidden] { display: none !important; }
@@ -47,30 +47,30 @@
   #onb { display: flex; flex-direction: column; min-height: calc(100dvh - 80px); }
   #slides { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(var(--pad) * -1); -webkit-overflow-scrolling: touch; }
   #slides::-webkit-scrollbar { display: none; }
-  .slide { flex: 0 0 100%; scroll-snap-align: center; padding: 8px 22px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; }
-  .slide h1 { font-size: clamp(40px, 12vw, 64px); text-transform: uppercase; letter-spacing: -.04em; line-height: .92; text-shadow: 0 2px 8px #000; }
-  .slide h1 span { color: var(--lime); }
-  .slide h2 { font-size: 28px; line-height: 1.15; }
-  .big { font-size: 20px; color: #f4e9d8; }
-  .mini { width: 90px; height: 190px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 10px 18px #000a); }
+  .slide { flex: 0 0 100%; scroll-snap-align: center; padding: 8px var(--pad); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; }
+  .slide h2 { font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; text-shadow: 0 2px 10px #000; }
+  .sub { font-size: 17px; line-height: 1.4; color: #e4dccf; max-width: 320px; }
+  .hint { font-size: 15px; color: var(--lime); animation: pulse 1.8s ease-in-out infinite; }
+  .hero { width: min(220px, 56vw); aspect-ratio: 480 / 738; object-fit: cover; -webkit-mask-image: radial-gradient(ellipse 60% 58% at 50% 52%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 60% 58% at 50% 52%, #000 45%, transparent 100%); }
   #dots { display: flex; gap: 8px; justify-content: center; margin: 12px 0; }
-  #dots i { width: 8px; height: 8px; border-radius: 99px; background: #ffffff44; transition: .3s; }
+  #dots i { width: 8px; height: 8px; border-radius: 99px; background: #ffffff44; transition: .3s var(--ease); }
   #dots i.on { width: 26px; background: var(--lime); }
   #nav { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
-  .demo { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad); width: 100%; -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
-  .demo q { display: block; font-style: italic; font-size: 20px; margin: 6px 0 14px; quotes: '«' '»'; }
+  .demo { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad); width: 100%; display: grid; gap: 12px; -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+  .demo q { display: block; font-size: 20px; font-weight: 700; color: var(--lime); line-height: 1.3; quotes: '«' '»'; }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .fb { min-height: 3em; margin-top: 12px; font-weight: 600; }
+  .fb { min-height: 3em; font-size: 16px; font-weight: 600; line-height: 1.35; }
   .fb.good { color: var(--lime); animation: pop .4s both; }
   .fb.bad { color: #ffb347; animation: shake .4s both; }
   @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
   .rule { display: flex; gap: 14px; align-items: center; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px var(--pad); width: 100%; opacity: 0; transform: translateX(24px); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
-  .slide.on .rule { animation: rulein .5s forwards; }
-  .slide.on .rule:nth-of-type(2) { animation-delay: .15s; }
-  .slide.on .rule:nth-of-type(3) { animation-delay: .3s; }
+  .slide.on .rule { animation: rulein .5s var(--ease) forwards; }
+  .slide.on .rule:nth-of-type(2) { animation-delay: .12s; }
+  .slide.on .rule:nth-of-type(3) { animation-delay: .24s; }
   @keyframes rulein { to { opacity: 1; transform: none; } }
-  .rule b { display: block; font-size: 18px; }
-  .rule .ic { font-size: 30px; }
+  .rule p { font-size: 15px; color: #d8d0c4; line-height: 1.35; }
+  .rule b { display: block; font-size: 17px; color: #fff; margin-bottom: 2px; }
+  .rule .ic { font-size: 28px; flex: none; }
   #names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
   #names button { min-height: 56px; }
   #names button.on { background: var(--lime); color: #000; border-color: var(--lime); }
@@ -85,7 +85,8 @@
   #prog i::before { content: ''; position: absolute; left: 7px; top: -6px; width: 8px; height: 8px; background: inherit; border-radius: 3px 3px 0 0; }
   #prog i.ok { background: var(--lime); animation: dotpop .5s both; }
   #prog i.cur { background: #fff; animation: pulse 1.4s ease-in-out infinite; }
-  #scene { position: relative; width: min(340px, 100%); aspect-ratio: 480 / 738; margin: 20px auto 0; transition: transform .5s var(--ease), opacity .4s; }
+  #scene { position: relative; width: min(340px, 100%); aspect-ratio: 480 / 738; margin: 20px auto 0; transition: transform .5s var(--ease), opacity .4s, width .55s var(--ease); }
+  #scene.open { width: min(220px, 58%); }
   #scene.out { transform: translateX(-35%); opacity: 0; }
   #scene.in { animation: scenein .55s var(--ease) both; }
   @keyframes scenein { from { transform: translateX(45%); opacity: 0; } }
@@ -100,8 +101,9 @@
   #flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, #fff, #ffe9b0 40%, transparent 70%); opacity: 0; pointer-events: none; }
   #scene.open #flash { animation: flash .6s ease-out; }
   @keyframes flash { 0% { opacity: 0; } 20% { opacity: .9; } 100% { opacity: 0; } }
-  #masha { position: absolute; right: calc(var(--pad) * -1); bottom: 12%; width: 34%; z-index: 3; opacity: 0; transform: translateX(60%); filter: drop-shadow(0 0 14px #000a); pointer-events: none; }
-  #scene.open #masha { animation: mashain .65s .5s var(--spring) forwards; }
+  #stage { position: relative; }
+  #masha { position: absolute; right: calc(var(--pad) * -1); top: 150px; width: 112px; z-index: 3; opacity: 0; transform: translateX(60%); filter: drop-shadow(0 0 14px #000a); pointer-events: none; }
+  #scene.open ~ #masha { animation: mashain .65s .5s var(--spring) forwards; }
   @keyframes mashain { to { opacity: 1; transform: none; } }
   #tap { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; z-index: 3; font-weight: 700; color: var(--lime); text-shadow: 0 2px 8px #000; animation: pulse 1.6s ease-in-out infinite; pointer-events: none; }
   #scene.open #tap, #scene.wait #tap { display: none; }
@@ -118,7 +120,7 @@
 
   #panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad); margin-top: 16px; -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); animation: panelin .55s var(--ease) both; }
   @keyframes panelin { from { opacity: 0; transform: translateY(32px); } }
-  #qtext { font-size: 22px; font-style: italic; line-height: 1.3; margin-bottom: 14px; }
+  #qtext { font-size: 20px; font-weight: 700; line-height: 1.3; margin-bottom: 14px; overflow-wrap: anywhere; }
   #qnum { color: var(--lime); font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
   textarea, input.grape { font: inherit; font-size: 17px; width: 100%; background: #1a1a1a; color: #fff; border: 1px solid #444; border-radius: 14px; padding: 12px 14px; }
   textarea { min-height: 130px; resize: vertical; }
@@ -184,29 +186,30 @@
   <section id="onb" class="view" hidden>
     <div id="slides">
       <div class="slide on">
-        <svg class="mini" viewBox="0 0 200 420" aria-hidden="true"><use href="#bottleart"/></svg>
-        <h1>Вино<br><span>наосліп</span></h1>
-        <p class="big">8 келихів · 1 пляшка в призі</p>
-        <p class="note">Свайпай вліво →</p>
+        <img class="hero" src="still.jpg" alt="">
+        <h2>Вино наосліп</h2>
+        <p class="sub">8 келихів. Опиши кожен своїми словами. Найточніша історія виграє пляшку.</p>
+        <p class="hint">Свайпай вліво →</p>
       </div>
       <div class="slide">
-        <h2>Не експерт?<br>Чудово.</h2>
+        <h2>Знати про вино<br>нічого не треба</h2>
         <div class="demo">
-          <p class="note">Хтось описав келих так:</p>
+          <p class="sub">Хтось описав келих так:</p>
           <q>літній ранок, холодний лимонад, море</q>
-          <p class="note">Яке це вино за характером?</p>
-          <div class="duo" style="margin-top:10px"><button class="alt" data-d="1">Легке й свіже</button><button class="alt" data-d="0">Важке й темне</button></div>
+          <p class="sub">Яке це вино за характером?</p>
+          <div class="duo"><button class="alt" data-d="1">Легке й свіже</button><button class="alt" data-d="0">Важке й темне</button></div>
           <p class="fb" id="fb"></p>
         </div>
       </div>
       <div class="slide">
         <h2>Три правила</h2>
-        <div class="rule"><span class="ic">🍾</span><div><b>Одна пляшка за раз</b>Наступна відкривається після попередньої</div></div>
-        <div class="rule"><span class="ic">🔒</span><div><b>Запечатано назавжди</b>Змінити відповідь не можна</div></div>
-        <div class="rule"><span class="ic">🏆</span><div><b>Суддя: Claude</b>Переможець забирає дев'яту пляшку</div></div>
+        <div class="rule"><span class="ic">🍾</span><p><b>Один келих за раз</b>Наступний відкривається після попереднього</p></div>
+        <div class="rule"><span class="ic">🔒</span><p><b>Відповідь запечатується</b>Змінити її потім не можна</p></div>
+        <div class="rule"><span class="ic">🏆</span><p><b>Суддя — Claude</b>Переможець забирає дев'яту пляшку</p></div>
       </div>
       <div class="slide">
         <h2>Хто ти?</h2>
+        <p class="sub">Обери своє імʼя</p>
         <div id="names"></div>
         <p class="msg" id="onbmsg"></p>
       </div>
@@ -225,12 +228,12 @@
         <video id="vid" src="open.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
         <i id="flash"></i>
       </div>
-      <img id="masha" src="masha.webp" alt="">
       <div id="seal">🔒</div>
       <div id="bubble"></div>
       <div id="tap">Торкни пляшку</div>
       <div id="waitbox"><div class="ring"></div><b id="waittext"></b></div>
     </div>
+    <img id="masha" src="masha.webp" alt="">
     <div id="panel" hidden>
       <p id="qnum"></p>
       <p id="qtext"></p>
@@ -279,14 +282,14 @@
 const API = 'https://script.google.com/macros/s/AKfycbwWwqSKeWw_Tz9cpON_W8cpC3Qas3KG8uPW6d1Zq5u1AIhTZ7A7dVrEawAciwlGVT8/exec';
 const $ = id => document.getElementById(id);
 const PROMPTS = [
-  'Відчини двері в цей келих. Що за кімната?',
-  'Якби це вино було країною, куди б ти поїхав(ла)?',
-  'Хто з твоїх знайомих найбільше схожий на цей келих?',
-  'Яким був би перший рядок пісні про нього?',
-  'Яка тут погода, і в чому ти йдеш?',
-  'Якби це був кадр із фільму: жанр, режисер, сцена?',
-  'Що ти поставиш на стіл поруч із ним і чому?',
-  'Що б ти йому сказав(ла), якби це була людина на побаченні?'
+  'Що за кімната за дверима цього келиха?',
+  'Якби це була країна, то яка?',
+  'Кого з друзів нагадує цей келих?',
+  'Який перший рядок пісні про нього?',
+  'Яка за вікном погода, коли ти це п\u2019єш?',
+  'Якби це був фільм, то який жанр і яка сцена?',
+  'Що б ти з\u2019їв(ла) поруч із цим келихом?',
+  'Що б ти сказав(ла) йому на побаченні?'
 ];
 const GRAPES = ['Riesling', 'Chardonnay', 'Pinot Noir', 'Pinot Gris', 'Pinot Blanc', 'Sauvignon Blanc', 'Gewurztraminer', 'Muscat', 'Macabeo', 'Ugni Blanc', 'Sylvaner', 'Chenin', 'Grenache', 'Syrah', 'Merlot', 'Cabernet', 'Gamay', 'Cinsault'];
 let st = null, me = '', token = '', done = 0, opened = false, resT = 0, hostT = 0, hostPin = '';
@@ -347,8 +350,7 @@ $('slides').addEventListener('scroll', () => {
   slideI = i;
   slideEls().forEach((s, k) => s.classList.toggle('on', k === i));
   [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === i));
-  $('next').textContent = i === 3 ? 'Обери себе вище' : 'Далі'; $('next').disabled = i === 3;
-  $('skip').hidden = i === 3;
+  $('nav').hidden = i === 3;
 }, { passive: true });
 $('next').onclick = () => goSlide(slideI + 1);
 $('skip').onclick = () => goSlide(3);
@@ -404,7 +406,7 @@ function openBottle() {
     $('qnum').textContent = 'Келих ' + k + ' з ' + st.glasses;
     $('qtext').textContent = PROMPTS[k - 1];
     $('ans').value = dr.w; $('grape').value = dr.g; upd(true); $('panel').hidden = false;
-    $('panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, 900);
 }
 function bubble(t) { const b = $('bubble'); b.textContent = t; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
