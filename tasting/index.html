@@ -245,6 +245,21 @@
   .eval .hint2 { color: var(--warn); margin-top: 8px; font-size: 14px; }
   .rv { display: grid; gap: 8px; margin-top: 8px; }
   .rv .rvnow { text-align: center; font-weight: 700; font-size: 17px; padding: 12px; border-radius: var(--r1); background: #ffffff0f; }
+
+  /* ---- таймер ---- */
+  #tbar { height: 4px; border-radius: 4px; background: #ffffff1f; overflow: hidden; margin-bottom: 16px; }
+  #tbar i { display: block; height: 100%; width: 100%; background: var(--lime); border-radius: 4px; transition: width .25s linear, background .3s; }
+  #tleft { position: absolute; top: 28px; right: 20px; font-size: 17px; font-weight: 800; color: var(--lime); font-variant-numeric: tabular-nums; }
+  #panel.tw #tbar i { background: var(--warn); } #panel.tw #tleft { color: var(--warn); }
+  #panel.td #tbar i { background: var(--danger); } #panel.td #tleft { color: var(--danger); animation: pulse .5s infinite; }
+
+  body.asking #hostbtn { display: none; }
+  #panel:not(.go) #tbar, #panel:not(.go) #tleft, #panel:not(.go) #writing { display: none; }
+  #panel.go #ready { display: none; }
+  #ready { display: grid; gap: 12px; text-align: center; }
+  #ready p { font-size: 17px; color: var(--text); }
+  #ready .sub2 { font-size: 15px; color: var(--text2); }
+  #ready button { margin-top: 8px; }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .confetti { display: none; } }
 </style>
 </head>
@@ -274,7 +289,7 @@
       </div>
       <div class="slide">
         <h2>Три <em>правила</em></h2>
-        <div class="rule"><span class="ic">🍾</span><p><b>Один келих за раз</b>Наступний відкривається після попереднього</p></div>
+        <div class="rule"><span class="ic">🍾</span><p><b>30 секунд на відповідь</b>Відлік стартує, коли ти натиснеш «Я випив(ла)»</p></div>
         <div class="rule"><span class="ic">🔒</span><p><b>Відповідь запечатується</b>Змінити її потім не можна</p></div>
         <div class="rule"><span class="ic">🏆</span><p><b>Суддя — Claude</b>Переможець забирає дев'яту пляшку</p></div>
       </div>
@@ -307,12 +322,17 @@
     </div>
     <img id="masha" src="masha.webp" alt="">
     <div id="panel" hidden>
+      <div id="tbar"><i></i></div>
+      <b id="tleft"></b>
       <p id="qnum"></p>
       <p id="qtext"></p>
+      <div id="ready"><p>Спробуй келих: понюхай, зроби ковток, відчуй смак.</p><p class="sub2">Коли будеш готовий(а), тисни кнопку. Тоді в тебе буде 30 секунд, щоб описати вино.</p><button id="go-btn">Я випив(ла). Почати 30 секунд</button></div>
+      <div id="writing">
       <textarea id="ans" maxlength="500" placeholder="Запах, смак, на що схоже, що уявляєш…" aria-label="Твоя відповідь"></textarea>
       <p id="cnt"></p>
       <details class="more"><summary>Здогадуєшся про сорт? (бонус)</summary><input class="grape" id="grape" list="grapes" maxlength="40" placeholder="Наприклад: Riesling"></details>
       <button id="seal-btn" disabled>Запечатати відповідь</button>
+      </div>
     </div>
     <p class="msg" id="msg"></p>
   </section>
@@ -347,7 +367,7 @@ const GRAPES = ['Riesling', 'Chardonnay', 'Pinot Noir', 'Pinot Gris', 'Pinot Bla
 const AVC = ['#d7ff3f', '#ffb347', '#ff9bb5', '#7fe0ff', '#c4a3ff', '#9dffb0', '#ffd479'];
 let claimedAt = 0;
 function loggedOut(msg) {
-  clearTimeout(resT); clearTimeout(hostT); clearLocal(); me = ''; token = ''; done = 0; roomPrev = null; lastRes = ''; lastCount = 0; shownWinner = false;
+  stopTimer(); clearTimeout(resT); clearTimeout(hostT); clearLocal(); me = ''; token = ''; done = 0; roomPrev = null; lastRes = ''; lastCount = 0; shownWinner = false;
   $('modal').hidden = true; route();
   if (msg) { $('onbmsg').textContent = msg; goSlide(3); }
 }
@@ -374,7 +394,7 @@ function busy(btn, promise) {
 function el(tag, text, parent, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
 function say(t) { $('msg').textContent = t || ''; }
 const VIEWS = ['onb', 'stage', 'finish', 'results'];
-function show(id) { const cur = VIEWS.find(v => !$(v).hidden); VIEWS.forEach(v => { $(v).hidden = v !== id; }); if (cur !== id) window.scrollTo(0, 0); }
+function show(id) { document.body.classList.remove('asking'); const cur = VIEWS.find(v => !$(v).hidden); VIEWS.forEach(v => { $(v).hidden = v !== id; }); if (cur !== id) window.scrollTo(0, 0); }
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); if (navigator.vibrate) navigator.vibrate(15); }
 function modal(build) {
   const b = $('modalbox'); b.textContent = ''; build(b, () => { $('modal').hidden = true; }); $('modal').hidden = false;
@@ -461,7 +481,7 @@ function drawRoom() {
   roomPrev = {}; st.names.forEach(n => { roomPrev[n.name] = n.done; });
 }
 function renderStage(animateIn) {
-  show('stage');
+  show('stage'); stopTimer(); $('panel').classList.remove('tw', 'td', 'go');
   $('who').textContent = me; $('cntline').textContent = done + ' з ' + st.glasses;
   const k = done + 1; drawProg($('prog'), k); drawRoom();
   $('vid').pause(); try { $('vid').load(); } catch (e) {}
@@ -478,12 +498,12 @@ function openBottle() {
   const v = $('vid'); v.currentTime = 0; v.addEventListener('playing', () => sc.classList.add('play'), { once: true });
   const pr = v.play(); if (pr && pr.catch) pr.catch(() => sc.classList.add('play'));
   if (navigator.vibrate) navigator.vibrate(30);
-  bubble('Тссс… що ти бачиш?');
+  bubble('Тссс… спробуй!');
   const dr = store.get('tn-d-' + me + '-' + k, { w: '', g: '' });
   setTimeout(() => {
     $('qnum').textContent = 'Келих ' + String(k).padStart(2, '0') + ' / ' + String(st.glasses).padStart(2, '0');
     $('qtext').textContent = QUESTION;
-    $('ans').value = dr.w; $('grape').value = dr.g; upd(true); $('panel').hidden = false;
+    $('ans').value = dr.w; $('grape').value = dr.g; upd(true); $('panel').hidden = false; document.body.classList.add('asking'); enterPanel(k);
     $('panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, 900);
 }
@@ -498,23 +518,64 @@ function upd(skipSave) {
   if (!skipSave) store.set('tn-d-' + me + '-' + (done + 1), { w: $('ans').value, g: $('grape').value });
 }
 $('ans').oninput = () => upd(); $('grape').oninput = () => upd();
+function enterPanel(k) {
+  const started = store.get('tn-t-' + me + '-' + k, 0);
+  $('panel').classList.toggle('go', !!started);
+  if (started) startTimer(k);
+}
+$('go-btn').onclick = () => {
+  const k = done + 1; store.set('tn-t-' + me + '-' + k, Date.now());
+  $('panel').classList.add('go'); startTimer(k); if (navigator.vibrate) navigator.vibrate(20);
+  setTimeout(() => $('ans').focus(), 50);
+};
+let sealing = false;
+function doSeal(k, w, g) {
+  if (sealing) return; sealing = true; stopTimer(); say('');
+  const finishSeal = () => {
+    const mine = store.get('tn-m-' + me, []); mine[k - 1] = { w: w, g: g }; store.set('tn-m-' + me, mine);
+    store.del('tn-d-' + me + '-' + k); store.del('tn-t-' + me + '-' + k);
+    done = k; $('panel').hidden = true; document.body.classList.remove('asking'); $('scene').classList.add('sealed');
+    bubble('Запечатано! 🔒'); confetti(14); if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+    drawProg($('prog'), done + 1); $('cntline').textContent = done + ' з ' + st.glasses;
+    setTimeout(() => { $('scene').classList.add('out'); }, 1500);
+    setTimeout(() => { if (done >= st.glasses) route(); else renderStage(true); }, 2200);
+  };
+  busy($('seal-btn'), api('submitGlass', [me, token, k, { w: w, g: g }], true)).then(finishSeal)
+    .catch(e => { if (/уже запечатано/.test(e.message)) finishSeal(); else { say(e.message); if (!/завершено|не налили/.test(e.message)) { if (Date.now() < tEnd) startTimer(k); else setTimeout(() => timeUp(k), 3000); } } })
+    .finally(() => { sealing = false; });
+}
 $('seal-btn').onclick = () => {
   const k = done + 1, w = $('ans').value.trim(), g = $('grape').value.trim();
-  ask('Запечатати келих ' + k + '?', 'Після цього змінити відповідь не можна.', 'Запечатати', () => {
-    say('');
-    const finishSeal = () => {
-      const mine = store.get('tn-m-' + me, []); mine[k - 1] = { w: w, g: g }; store.set('tn-m-' + me, mine);
-      store.del('tn-d-' + me + '-' + k);
-      done = k; $('panel').hidden = true; $('scene').classList.add('sealed');
-      bubble('Запечатано! 🔒'); confetti(14); if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
-      drawProg($('prog'), done + 1); $('cntline').textContent = done + ' з ' + st.glasses;
-      setTimeout(() => { $('scene').classList.add('out'); }, 1500);
-      setTimeout(() => { if (done >= st.glasses) route(); else renderStage(true); }, 2200);
-    };
-    busy($('seal-btn'), api('submitGlass', [me, token, k, { w: w, g: g }], true)).then(finishSeal)
-      .catch(e => { if (/уже запечатано/.test(e.message)) finishSeal(); else say(e.message); });
-  }, 'Ще подумаю');
+  ask('Запечатати келих ' + k + '?', 'Після цього змінити відповідь не можна.', 'Запечатати', () => doSeal(k, w, g), 'Ще подумаю');
 };
+
+/* ---------- таймер: 30 секунд на відповідь ---------- */
+const TIMER = 30;
+let tmr = 0, tEnd = 0;
+function stopTimer() { clearInterval(tmr); tmr = 0; }
+function startTimer(k) {
+  stopTimer();
+  const key = 'tn-t-' + me + '-' + k;
+  let t0 = store.get(key, 0); if (!t0 || t0 > Date.now()) { t0 = Date.now(); store.set(key, t0); }
+  tEnd = t0 + TIMER * 1000;
+  const bar = $('tbar').firstElementChild, tl = $('tleft'), p = $('panel');
+  const step = () => {
+    const ms = tEnd - Date.now(), left = Math.max(0, Math.ceil(ms / 1000));
+    tl.textContent = '0:' + String(left).padStart(2, '0');
+    bar.style.width = Math.max(0, ms / (TIMER * 10)) + '%';
+    p.classList.toggle('tw', left <= 10 && left > 5); p.classList.toggle('td', left <= 5);
+    if (ms <= 0) { stopTimer(); timeUp(k); }
+  };
+  step(); if (tEnd > Date.now()) tmr = setInterval(step, 200);
+}
+function timeUp(k) {
+  if (done + 1 !== k || $('panel').hidden) return;
+  $('modal').hidden = true; if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+  const w = $('ans').value.trim(), g = $('grape').value.trim();
+  const text = w.length >= 8 ? w : (w ? w + ' (час вийшов)' : 'Не встиг(ла)');
+  toast('Час вийшов: відповідь запечатано');
+  doSeal(k, text, g);
+}
 
 /* ---------- фініш і збереження ---------- */
 function renderFinish() {
