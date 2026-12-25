@@ -175,6 +175,39 @@
   .modal > div { background: #1c1a1af2; border: 1px solid var(--line); border-radius: 28px; padding: 24px var(--pad) var(--pad); max-width: 520px; width: 100%; text-align: center; display: grid; gap: 14px; animation: sheet .45s var(--ease) both; }
   @keyframes sheet { from { transform: translateY(100%); } }
   .modal input { font: inherit; font-size: 28px; letter-spacing: .4em; text-align: center; width: 100%; background: #1a1a1a; color: #fff; border: 1px solid #444; border-radius: 14px; padding: 12px; }
+
+  /* ===== шліфування ===== */
+  :root { --lime2: #bfe62a; --wine: #7a1f2b; --cream: #f4e9d8; --card: #17110fe6; }
+  body::before { background: radial-gradient(ellipse 90% 60% at 50% 0%, #3a141c55, transparent 70%), linear-gradient(#0c0c0c8c, #0c0c0cdb), url(bg.jpg) center / cover; }
+  button { background: linear-gradient(180deg, #e6ff6a, var(--lime) 55%, var(--lime2)); border-color: #f0ff9a; box-shadow: 0 8px 22px #d7ff3f2e, inset 0 1px 0 #ffffffaa; letter-spacing: .01em; }
+  button.alt { background: #ffffff14; border-color: #ffffff2e; box-shadow: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  button:disabled { box-shadow: none; }
+  .slide h2, #finish h2 { background: linear-gradient(180deg, #fff, var(--cream)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 10px #000a); }
+  .sub { color: #e9e0d2; }
+  .demo, .rule, #panel, .rc { background: linear-gradient(160deg, #241915e8, #120d0cf0); border-color: #ffffff26; box-shadow: 0 14px 40px #0009, inset 0 1px 0 #ffffff1a; }
+  .rule .ic { width: 48px; height: 48px; border-radius: 14px; background: #ffffff12; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  #names { gap: 12px; }
+  #names button { display: flex; align-items: center; gap: 10px; justify-content: flex-start; padding: 8px 16px 8px 10px; min-height: 60px; border-radius: 18px; }
+  #names button .av { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #1a1209; flex: none; background: var(--av, #d7ff3f); }
+  #names button:last-child:nth-child(odd) { justify-content: center; }
+  #names button.on { box-shadow: 0 0 0 2px var(--lime); background: #ffffff1f; color: #fff; }
+  #prog i { background: #ffffff26; box-shadow: inset 0 1px 0 #ffffff22; }
+  #prog i.ok { background: linear-gradient(180deg, #e6ff6a, var(--lime2)); box-shadow: 0 0 14px #d7ff3f66; }
+  #qnum { display: inline-block; background: #d7ff3f1c; border: 1px solid #d7ff3f55; border-radius: 99px; padding: 4px 12px; margin-bottom: 12px; }
+  textarea, input.grape { background: #0d0a09; border-color: #ffffff2e; caret-color: var(--lime); }
+  textarea:focus, input.grape:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 4px #d7ff3f26; }
+  #scene.open + #masha, #masha { filter: drop-shadow(0 6px 16px #000c); }
+  .rc .lbl { color: var(--lime); }
+  .rc h3 { font-size: 21px; line-height: 1.2; }
+  .num.w { background: radial-gradient(circle at 35% 30%, #fff6c8, #e8d27a); }
+  .num.o { background: radial-gradient(circle at 35% 30%, #ffd09a, #d9803a); }
+  .num.r { background: radial-gradient(circle at 35% 30%, #d64a5c, #7a1f2b); color: #fff; }
+  .rc .mine { font-style: normal; font-size: 17px; line-height: 1.45; color: #fff; padding-left: 12px; border-left: 3px solid var(--lime); }
+  .tag { box-shadow: 0 4px 14px #d7ff3f33; }
+  .modal > div { background: linear-gradient(160deg, #2a1d19f5, #17110ff8); }
+  #hostbtn { opacity: .55; }
+  .kpi div, .hrow { border-color: #ffffff22; }
+  .spark { opacity: .12; }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .spark, .confetti { display: none; } }
 </style>
 </head>
@@ -292,6 +325,7 @@ const PROMPTS = [
   'Що б ти сказав(ла) йому на побаченні?'
 ];
 const GRAPES = ['Riesling', 'Chardonnay', 'Pinot Noir', 'Pinot Gris', 'Pinot Blanc', 'Sauvignon Blanc', 'Gewurztraminer', 'Muscat', 'Macabeo', 'Ugni Blanc', 'Sylvaner', 'Chenin', 'Grenache', 'Syrah', 'Merlot', 'Cabernet', 'Gamay', 'Cinsault'];
+const AVC = ['#d7ff3f', '#ffb347', '#ff9bb5', '#7fe0ff', '#c4a3ff', '#9dffb0', '#ffd479'];
 let st = null, me = '', token = '', done = 0, opened = false, resT = 0, hostT = 0, hostPin = '';
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -365,7 +399,9 @@ function renderNames() {
   const box = $('names'); box.textContent = '';
   st.names.forEach(n => {
     const mine = n.name === me;
-    const b = el('button', n.name, box, 'alt' + (mine ? ' on' : '') + (n.taken && !mine ? ' gone' : ''));
+    const b = document.createElement('button'); b.className = 'alt' + (mine ? ' on' : '') + (n.taken && !mine ? ' gone' : ''); box.appendChild(b);
+    const av = el('span', n.name[0], b, 'av'); av.style.setProperty('--av', AVC[st.names.indexOf(n) % AVC.length]);
+    b.appendChild(document.createTextNode(n.name));
     b.onclick = () => chooseName(n);
   });
 }
@@ -373,7 +409,7 @@ function chooseName(n) {
   $('onbmsg').textContent = '';
   if (n.taken) { $('onbmsg').textContent = n.name + ' уже в грі на іншому телефоні. Якщо це ти, попроси Дмитрія звільнити імʼя.'; return; }
   ask('Це точно ти, ' + n.name + '?', 'Імʼя закріпиться за цим телефоном.', 'Так, це я', () => {
-    api('claim', [n.name, '']).then(r => { me = n.name; token = r.token; done = r.done; store.set('tn', { name: me, token: token }); route(true); })
+    api('claim', [n.name, '']).then(r => { clearLocal(); me = n.name; token = r.token; done = r.done; store.set('tn', { name: me, token: token }); route(true); })
       .catch(e => { $('onbmsg').textContent = e.message; });
   }, 'Ні');
 }
@@ -501,15 +537,18 @@ function saveBlob(blob) {
 }
 
 /* ---------- результати ---------- */
-let shownWinner = false;
+let shownWinner = false, lastRes = '';
 function showResults(first) {
   show('results'); clearTimeout(resT);
   api('tastingResults', [me, token], true).then(r => {
+    const sig = JSON.stringify(r);
+    if (sig === lastRes) { resT = setTimeout(() => showResults(false), 6000); return; }
+    lastRes = sig;
     const box = $('results'); box.textContent = '';
     el('h2', 'Привіт, ' + me + '! Ось що було в келихах', box).style.cssText = 'text-align:center;font-size:24px;margin:8px 0 16px';
     r.glasses.forEach(g => {
       const c = el('div', '', box, 'rc');
-      const t = el('h3', '', c); el('span', String(g.n), t, 'num'); el('span', g.wine || ('Келих ' + g.n), t);
+      const t = el('h3', '', c); el('span', String(g.n), t, 'num ' + (g.n <= 5 ? 'w' : g.n <= 7 ? 'o' : 'r')); el('span', g.wine || ('Келих ' + g.n), t);
       if (g.about) el('p', g.about, c, 'about');
       el('p', 'Твоя фантазія', c, 'lbl'); el('p', g.text || '(порожньо)', c, 'mine');
       if (g.grape) el('p', 'Сорт, який ти назвав(ла): ' + g.grape, c, 'about');
@@ -557,12 +596,13 @@ function tick() {
     } else if (!$('onb').hidden) renderNames();
   }).catch(() => {});
 }
+function clearLocal() { try { Object.keys(localStorage).filter(k => k.indexOf('tn-') === 0 || k === 'tn').forEach(k => localStorage.removeItem(k)); } catch (e) {} }
 function boot() {
   api('tastingStatus', []).then(s => {
     st = s;
     const sv = store.get('tn', null);
     if (sv && sv.name && sv.token) {
-      return api('claim', [sv.name, sv.token], true).then(r => { me = sv.name; token = sv.token; done = r.done; }).catch(() => { store.del('tn'); });
+      return api('claim', [sv.name, sv.token], true).then(r => { me = sv.name; token = sv.token; done = r.done; }).catch(() => { clearLocal(); });
     }
   }).then(() => { route(); setInterval(tick, 4000); }).catch(e => { show('onb'); $('onbmsg').textContent = e.message; });
 }
