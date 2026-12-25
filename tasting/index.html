@@ -208,7 +208,36 @@
   #hostbtn { opacity: .55; }
   .kpi div, .hrow { border-color: #ffffff22; }
   .spark { opacity: .12; }
-  @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .spark, .confetti { display: none; } }
+
+  /* ===== стиль: паризький бар уночі, плівка, арт-хаус ===== */
+  :root { --serif: 'New York', ui-serif, Georgia, 'Times New Roman', serif; }
+  body::after { content: ''; position: fixed; inset: -50%; z-index: 35; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    animation: grain .9s steps(6) infinite; }
+  @keyframes grain { 0% { transform: translate(0,0); } 20% { transform: translate(-3%,2%); } 40% { transform: translate(2%,-3%); } 60% { transform: translate(-2%,-1%); } 80% { transform: translate(3%,3%); } 100% { transform: translate(0,0); } }
+  main::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, #000000b0 100%); }
+  .slide h2, #finish h2 { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 34px; letter-spacing: -.01em; line-height: 1.12; }
+  .slide h2 em, #finish h2 em { color: var(--lime); -webkit-text-fill-color: var(--lime); }
+  .rc h3, #qtext { font-family: var(--serif); }
+  #qtext { font-size: 24px; font-weight: 600; font-style: italic; line-height: 1.25; }
+  .rc h3 { font-weight: 700; letter-spacing: -.005em; }
+  .rc .mine { font-family: var(--serif); font-style: italic; font-size: 19px; }
+  .sub, .rule p, .fb, .note, .hint { letter-spacing: .005em; }
+  #qnum, .rc .lbl, #who, #cntline { letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+  #who { color: var(--cream); font-size: 13px; }
+  #panel { position: relative; padding-top: 22px; }
+  #qnum { display: block; background: none; border: 0; border-radius: 0; padding: 0 0 14px; margin: 0 0 16px; border-bottom: 1px dashed #ffffff38; color: var(--lime); }
+  #panel::before, #panel::after { content: ''; position: absolute; top: 40px; width: 16px; height: 16px; border-radius: 50%; background: #0c0c0c; box-shadow: inset 0 0 0 1px #ffffff26; }
+  #panel::before { left: -9px; } #panel::after { right: -9px; }
+  .demo q { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 22px; }
+  .score { font-family: var(--serif); font-weight: 700; }
+  .bigc h3 { font-family: var(--serif); font-style: italic; }
+  #prog { gap: 10px; }
+  #prog i { width: 18px; height: 30px; }
+  #hostbtn { letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
+  .hero { filter: saturate(1.05) contrast(1.04); }
+  main { padding-bottom: 72px; }
+  @media (prefers-reduced-motion: reduce) { body::after { animation: none; } * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .spark, .confetti { display: none; } }
 </style>
 </head>
 <body>
@@ -220,12 +249,12 @@
     <div id="slides">
       <div class="slide on">
         <img class="hero" src="still.jpg" alt="">
-        <h2>Вино наосліп</h2>
+        <h2>Вино <em>наосліп</em></h2>
         <p class="sub">8 келихів. Опиши кожен своїми словами. Найточніша історія виграє пляшку.</p>
         <p class="hint">Свайпай вліво →</p>
       </div>
       <div class="slide">
-        <h2>Знати про вино<br>нічого не треба</h2>
+        <h2>Про вино знати<br><em>нічого не треба</em></h2>
         <div class="demo">
           <p class="sub">Хтось описав келих так:</p>
           <q>літній ранок, холодний лимонад, море</q>
@@ -235,13 +264,13 @@
         </div>
       </div>
       <div class="slide">
-        <h2>Три правила</h2>
+        <h2>Три <em>правила</em></h2>
         <div class="rule"><span class="ic">🍾</span><p><b>Один келих за раз</b>Наступний відкривається після попереднього</p></div>
         <div class="rule"><span class="ic">🔒</span><p><b>Відповідь запечатується</b>Змінити її потім не можна</p></div>
         <div class="rule"><span class="ic">🏆</span><p><b>Суддя — Claude</b>Переможець забирає дев'яту пляшку</p></div>
       </div>
       <div class="slide">
-        <h2>Хто ти?</h2>
+        <h2>Хто <em>ти?</em></h2>
         <p class="sub">Обери своє імʼя</p>
         <div id="names"></div>
         <p class="msg" id="onbmsg"></p>
@@ -279,7 +308,7 @@
   </section>
 
   <section id="finish" class="view" hidden>
-    <h2>Усе запечатано 🔒</h2>
+    <h2>Усе <em>запечатано</em> 🔒</h2>
     <p class="note" style="font-size:17px">Ти дійшов(ла) до кінця. Тепер чекаємо інших.</p>
     <div id="fprog"></div>
     <img class="cat" src="masha.webp" alt="">
@@ -439,7 +468,7 @@ function openBottle() {
   bubble('Тссс… що ти бачиш?');
   const dr = store.get('tn-d-' + me + '-' + k, { w: '', g: '' });
   setTimeout(() => {
-    $('qnum').textContent = 'Келих ' + k + ' з ' + st.glasses;
+    $('qnum').textContent = 'Келих ' + String(k).padStart(2, '0') + ' / ' + String(st.glasses).padStart(2, '0');
     $('qtext').textContent = PROMPTS[k - 1];
     $('ans').value = dr.w; $('grape').value = dr.g; upd(true); $('panel').hidden = false;
     $('panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
