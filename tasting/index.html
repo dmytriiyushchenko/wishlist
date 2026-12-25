@@ -308,7 +308,7 @@
       </div>
       <div class="slide">
         <h2>Три <em>правила</em></h2>
-        <div class="rule"><span class="ic">🍾</span><p><b>30 секунд на відповідь</b>Відлік стартує, коли ти натиснеш «Я випив(ла)»</p></div>
+        <div class="rule"><span class="ic">🍾</span><p><b>50 секунд на відповідь</b>Відлік стартує, коли ти натиснеш «Я випив(ла)»</p></div>
         <div class="rule"><span class="ic">🔒</span><p><b>Відповідь запечатується</b>Змінити її потім не можна</p></div>
         <div class="rule"><span class="ic">🏆</span><p><b>Суддя — Claude</b>Переможець забирає дев'яту пляшку</p></div>
       </div>
@@ -345,7 +345,7 @@
       <b id="tleft"></b>
       <p id="qnum"></p>
       <p id="qtext"></p>
-      <div id="ready"><p>Спробуй келих: понюхай, зроби ковток, відчуй смак.</p><p class="sub2">Коли будеш готовий(а), тисни кнопку. Тоді в тебе буде 30 секунд, щоб описати вино.</p><button id="go-btn">Я випив(ла). Почати 30 секунд</button></div>
+      <div id="ready"><p>Спробуй келих: понюхай, зроби ковток, відчуй смак.</p><p class="sub2">Коли будеш готовий(а), тисни кнопку. Тоді в тебе буде 50 секунд, щоб описати вино.</p><button id="go-btn">Я випив(ла). Почати 50 секунд</button></div>
       <div id="writing">
       <textarea id="ans" maxlength="500" placeholder="Запах, смак, на що схоже, що уявляєш…" aria-label="Твоя відповідь"></textarea>
       <p id="cnt"></p>
@@ -574,8 +574,8 @@ $('seal-btn').onclick = () => {
   ask('Запечатати келих ' + k + '?', 'Після цього змінити відповідь не можна.', 'Запечатати', () => doSeal(k, w, g), 'Ще подумаю');
 };
 
-/* ---------- таймер: 30 секунд на відповідь ---------- */
-const TIMER = 30;
+/* ---------- таймер: 50 секунд на відповідь ---------- */
+const TIMER = 50;
 let tmr = 0, tEnd = 0;
 function stopTimer() { clearInterval(tmr); tmr = 0; }
 function startTimer(k) {
