@@ -85,31 +85,33 @@
   #prog i::before { content: ''; position: absolute; left: 7px; top: -6px; width: 8px; height: 8px; background: inherit; border-radius: 3px 3px 0 0; }
   #prog i.ok { background: var(--lime); animation: dotpop .5s both; }
   #prog i.cur { background: #fff; animation: pulse 1.4s ease-in-out infinite; }
-  #scene { position: relative; width: 300px; height: 330px; margin: 34px auto 0; transition: transform .5s var(--ease), opacity .4s; }
+  #scene { position: relative; width: min(340px, 100%); aspect-ratio: 480 / 738; margin: 20px auto 0; transition: transform .5s var(--ease), opacity .4s; }
   #scene.out { transform: translateX(-35%); opacity: 0; }
   #scene.in { animation: scenein .55s var(--ease) both; }
   @keyframes scenein { from { transform: translateX(45%); opacity: 0; } }
-  #bottle { position: absolute; left: 75px; top: 0; width: 150px; height: 315px; z-index: 2; filter: drop-shadow(0 18px 24px #000c); animation: breathe 5s ease-in-out infinite; cursor: pointer; overflow: visible; transition: transform .25s var(--ease); }
-  #bottle:active { transform: scale(.98); }
-  @keyframes breathe { 50% { transform: translateY(-4px); } }
-  #scene.open #bottle, #scene.wait #bottle { animation: none; cursor: default; }
-  #scene.wait #bottle { opacity: .5; }
-  #masha { position: absolute; left: -12px; top: 110px; width: 150px; z-index: 1; opacity: 0; transform: translateX(70px) scale(.85); filter: drop-shadow(0 0 14px #000a); pointer-events: none; }
-  #scene.open #masha { animation: mashain .65s .3s var(--spring) forwards; }
+  #clip { position: absolute; inset: 0; cursor: pointer; -webkit-mask-image: radial-gradient(ellipse 60% 58% at 50% 52%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 60% 58% at 50% 52%, #000 45%, transparent 100%); transition: transform .25s var(--ease); }
+  #clip:active { transform: scale(.99); }
+  #still, #vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  #vid { opacity: 0; }
+  #scene.play #vid { opacity: 1; }
+  #scene.play #still { opacity: 0; }
+  #scene.open #clip, #scene.wait #clip { cursor: default; }
+  #scene.wait #clip { opacity: .45; }
+  #flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, #fff, #ffe9b0 40%, transparent 70%); opacity: 0; pointer-events: none; }
+  #scene.open #flash { animation: flash .6s ease-out; }
+  @keyframes flash { 0% { opacity: 0; } 20% { opacity: .9; } 100% { opacity: 0; } }
+  #masha { position: absolute; right: calc(var(--pad) * -1); bottom: 12%; width: 34%; z-index: 3; opacity: 0; transform: translateX(60%); filter: drop-shadow(0 0 14px #000a); pointer-events: none; }
+  #scene.open #masha { animation: mashain .65s .5s var(--spring) forwards; }
   @keyframes mashain { to { opacity: 1; transform: none; } }
-  #cork { transform-box: fill-box; transform-origin: center; }
-  #ring { position: absolute; left: 134px; top: 6px; width: 32px; height: 32px; border: 3px solid var(--lime); border-radius: 50%; opacity: 0; z-index: 3; pointer-events: none; }
-  #scene.open #ring { animation: ring .8s .05s ease-out; }
-  @keyframes ring { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(4.5); } }
-  #tap { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; z-index: 3; font-weight: 700; color: var(--lime); text-shadow: 0 2px 8px #000; animation: pulse 1.6s ease-in-out infinite; }
+  #tap { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; z-index: 3; font-weight: 700; color: var(--lime); text-shadow: 0 2px 8px #000; animation: pulse 1.6s ease-in-out infinite; pointer-events: none; }
   #scene.open #tap, #scene.wait #tap { display: none; }
-  #bubble { position: absolute; right: 0; top: 130px; max-width: 120px; background: var(--lime); color: #000; font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 16px 16px 16px 4px; z-index: 4; opacity: 0; transform: scale(.6); transform-origin: left bottom; }
+  #bubble { position: absolute; right: 8%; bottom: 36%; max-width: 40%; background: var(--lime); color: #000; font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 16px 16px 4px 16px; z-index: 4; opacity: 0; transform: scale(.6); transform-origin: right bottom; }
   #bubble.show { animation: bubble 3.5s forwards; }
   @keyframes bubble { 8%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
-  #seal { position: absolute; left: 102px; top: 168px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff5a5a, #a10f1d); font-size: 44px; display: none; align-items: center; justify-content: center; z-index: 5; box-shadow: 0 6px 20px #000a; }
+  #seal { position: absolute; left: calc(50% - 40px); top: calc(73% - 40px); width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff5a5a, #a10f1d); font-size: 36px; display: none; align-items: center; justify-content: center; z-index: 5; box-shadow: 0 6px 20px #000a; }
   #scene.sealed #seal { display: flex; animation: stamp .5s var(--spring) both; }
   @keyframes stamp { from { transform: scale(1.7); opacity: 0; } }
-  #waitbox { position: absolute; left: 0; right: 0; top: 110px; text-align: center; z-index: 3; display: none; }
+  #waitbox { position: absolute; left: 0; right: 0; top: 38%; text-align: center; z-index: 3; display: none; }
   #scene.wait #waitbox { display: block; }
   #waitbox .ring { width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 50%; border: 5px solid #ffffff2a; border-top-color: var(--lime); animation: spin 1s linear infinite; }
   #waitbox b { text-shadow: 0 2px 10px #000; font-size: 18px; }
@@ -218,9 +220,12 @@
     <div id="top"><span id="who"></span><span class="note" id="cntline"></span></div>
     <div id="prog"></div>
     <div id="scene">
-      <svg id="bottle" viewBox="0 0 200 420" role="button" aria-label="Відкрити пляшку"><use href="#bottleart"/><rect id="cork" x="84" y="0" width="32" height="26" rx="5" fill="#c8a06a"/></svg>
+      <div id="clip" role="button" aria-label="Відкрити пляшку">
+        <img id="still" src="still.jpg" alt="">
+        <video id="vid" src="open.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+        <i id="flash"></i>
+      </div>
       <img id="masha" src="masha.webp" alt="">
-      <span id="ring"></span>
       <div id="seal">🔒</div>
       <div id="bubble"></div>
       <div id="tap">Торкни пляшку</div>
@@ -380,17 +385,18 @@ function renderStage(animateIn) {
   show('stage');
   $('who').textContent = me; $('cntline').textContent = done + ' з ' + st.glasses;
   const k = done + 1; drawProg($('prog'), k);
-  $('cork').getAnimations && $('cork').getAnimations().forEach(a => a.cancel());
+  $('vid').pause(); try { $('vid').load(); } catch (e) {}
   const sc = $('scene'); sc.className = animateIn ? 'in' : ''; opened = false; $('panel').hidden = true; say('');
   if (st.closed) { sc.classList.add('wait'); $('waittext').textContent = 'Прийом відповідей завершено'; return; }
   if (k > st.poured) { sc.classList.add('wait'); $('waittext').textContent = 'Келих ' + k + ' ще наливають…'; return; }
 }
-$('bottle').onclick = () => openBottle();
-$('tap').onclick = () => openBottle();
+$('clip').onclick = () => openBottle();
 function openBottle() {
   const k = done + 1;
   if (opened || k > st.poured || st.closed || $('stage').hidden) return;
-  opened = true; $('scene').classList.add('open'); arc($('cork'));
+  opened = true; const sc = $('scene'); sc.classList.add('open');
+  const v = $('vid'); v.currentTime = 0; v.addEventListener('playing', () => sc.classList.add('play'), { once: true });
+  const pr = v.play(); if (pr && pr.catch) pr.catch(() => sc.classList.add('play'));
   if (navigator.vibrate) navigator.vibrate(30);
   bubble('Тссс… що ти бачиш?');
   const dr = store.get('tn-d-' + me + '-' + k, { w: '', g: '' });
@@ -400,12 +406,6 @@ function openBottle() {
     $('ans').value = dr.w; $('grape').value = dr.g; upd(true); $('panel').hidden = false;
     $('panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, 900);
-}
-function arc(el) {
-  if (!el.animate) return;
-  const N = 28, T = .95, vx = 70, vy = -620, g = 1300, f = [];
-  for (let i = 0; i <= N; i++) { const t = T * i / N; f.push({ transform: 'translate(' + vx * t + 'px,' + (vy * t + .5 * g * t * t) + 'px) rotate(' + t * 520 + 'deg)', opacity: i > N * .75 ? 1 - (i - N * .75) / (N * .25) : 1 }); }
-  el.animate(f, { duration: T * 1000, easing: 'linear', fill: 'forwards' });
 }
 function bubble(t) { const b = $('bubble'); b.textContent = t; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 function upd(skipSave) {
