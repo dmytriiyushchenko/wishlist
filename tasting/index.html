@@ -283,6 +283,11 @@
   .wc ul { margin: 0; padding-left: 20px; }
   .wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .wnote { color: var(--text3); font-size: 14px !important; margin-top: 12px; }
+  .pourbox { background: #d7ff3c14; border: 1.5px solid var(--lime); border-radius: var(--r2); padding: 14px 16px; margin-bottom: 14px; }
+  .pourbox h3 { font-family: var(--serif); font-size: 28px; margin: 4px 0; }
+  .pourbox h3 small { font-size: 17px; color: var(--text3); font-weight: 400; }
+  .pourbox .pm { font-size: 16px; color: var(--text2); }
+  .tellh { margin: 6px 0 8px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); }
   .prize { margin-top: 8px; color: var(--lime); font-weight: 700; }
   .loserc { text-align: center; }
   .cwait { margin-top: 8px; color: var(--warn); font-size: 15px; text-align: center; }
@@ -808,7 +813,7 @@ function wineCard(box, c) {
   el('p', c.prod + ' · ' + c.reg, w, 'wm'); el('p', c.gr + ' · подача ' + c.temp, w, 'wm');
   el('p', c.say, w, 'wsay');
   const g = el('div', '', w, 'wgrid');
-  const a = el('div', '', g); el('h5', 'Що відчувається', a); const ul = el('ul', '', a); (c.feel || []).forEach(f => el('li', f, ul));
+  const a = el('div', '', g); el('h5', 'Смакова палітра', a); const ul = el('ul', '', a); (c.feel || []).forEach(f => el('li', f, ul));
   const b = el('div', '', g); el('h5', 'Колір', b); el('p', c.look, b);
   el('h5', 'Історія', w); el('p', c.story, w);
   el('h5', 'Відмінність від попереднього', w); el('p', c.vs, w);
@@ -845,14 +850,24 @@ function hostTick() {
     const md = h.md || 0, blk = (h.blockers || []);
     if (md !== hostLastMd) { if (md > 0 && hostLastMd >= 0) toast('Всі здали келих ' + md + '. Картка вина готова'); hostSel = md; hostLastMd = md; }
     const cbx = el('div', '', box, 'cardbox');
+    // 1) що наливати зараз (наступний келих)
+    const pwk = md + 1, pwc = HC.find(x => x.n === pwk);
+    if (pwc && pwk <= G && h.closed === false) {
+      const pb = el('div', '', cbx, 'pourbox');
+      el('span', '🍷 Налий келих ' + pwk, pb, 'cap');
+      const t = el('h3', pwc.name, pb); el('small', ' ' + pwc.year, t);
+      el('p', pwc.type + ' · подача ' + pwc.temp, pb, 'pm');
+      el('p', 'У бокалі: ' + pwc.look, pb, 'pm');
+    }
+    if (md >= 1) el('h4', 'Розкажи про щойно випите', cbx, 'tellh');
     if (md >= 1 && HC.length) {
       const sel = Math.max(1, Math.min(hostSel || md, md));
       const nav = el('div', '', cbx, 'cnav');
       const pv = el('button', '◀', nav, 'alt sm'); pv.disabled = sel <= 1; pv.onclick = () => { hostSel = sel - 1; hostTick(); };
-      el('span', 'Картка вина: келих ' + sel + (sel === md ? ' (щойно всі здали)' : ''), nav, 'cnow');
+      el('span', 'Підсумок: келих ' + sel + (sel === md ? ' (щойно випили)' : ''), nav, 'cnow');
       const nx = el('button', '▶', nav, 'alt sm'); nx.disabled = sel >= md; nx.onclick = () => { hostSel = sel + 1; hostTick(); };
       const card = HC.find(x => x.n === sel); if (card) wineCard(cbx, card);
-    } else el('p', 'Картка першого вина з’явиться, коли всі здадуть келих 1.', cbx, 'note left');
+    } else el('p', 'Підсумок про перше вино з’явиться, коли всі здадуть келих 1.', cbx, 'note left');
     if (md < G && h.closed === false) el('p', blk.length ? 'Наступний келих відкриється, коли допишуть: ' + blk.join(', ') + '. Хтось завис? Звільни його кнопкою ↺.' : 'Наступний келих уже відкритий.', cbx, 'cwait');
 
     const kp = el('div', '', box, 'kpi');
