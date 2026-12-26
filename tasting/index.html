@@ -283,6 +283,8 @@
   .wc ul { margin: 0; padding-left: 20px; }
   .wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .wnote { color: var(--text3); font-size: 14px !important; margin-top: 12px; }
+  .prize { margin-top: 8px; color: var(--lime); font-weight: 700; }
+  .loserc { text-align: center; }
   .cwait { margin-top: 8px; color: var(--warn); font-size: 15px; text-align: center; }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .confetti { display: none; } }
 </style>
@@ -315,7 +317,7 @@
         <h2>Три <em>правила</em></h2>
         <div class="rule"><span class="ic">🍾</span><p><b>50 секунд на відповідь</b>Відлік стартує, коли ти натиснеш «Я випив(ла)»</p></div>
         <div class="rule"><span class="ic">🔒</span><p><b>Відповідь запечатується</b>Змінити її потім не можна</p></div>
-        <div class="rule"><span class="ic">🏆</span><p><b>Суддя — Claude</b>Переможець забирає дев'яту пляшку</p></div>
+        <div class="rule"><span class="ic">🏆</span><p><b>Суддя — Claude</b>Переможець забирає пляшку в подарунок</p></div>
       </div>
       <div class="slide">
         <h2>Хто <em>ти?</em></h2>
@@ -730,6 +732,8 @@ function showResults(first) {
         const you = r.winner.name === me;
         el('h3', you ? '🏆 Це ти, ' + me + '! Пляшка твоя' : '🏆 Переможець: ' + r.winner.name, c);
         if (r.winner.line) el('p', r.winner.line, c);
+        if (r.winner.prize) el('p', (you ? 'Твій приз: ' : 'Приз: ') + r.winner.prize, c, 'prize');
+        if (r.winner.loser) { const l = r.winner.loser, lme = l.name === me; const lc = el('div', '', box, 'rc loserc'); el('h3', lme ? '🍷 А тобі, ' + me + ', дістається…' : '🍷 Втішний приз: ' + l.name, lc); el('p', (lme ? 'Маленьке мерло. ' : 'Маленьке мерло. ') + (l.line || 'Головне, що ти грав(ла) чесно'), lc); }
         if (!shownWinner) { shownWinner = true; confetti(you ? 120 : 70); setTimeout(() => confetti(you ? 120 : 70), 700); if (you) setTimeout(() => confetti(100), 1500); if (navigator.vibrate) navigator.vibrate([40, 60, 40, 60, 80]); }
       } else el('p', 'Claude ще вписує переможця…', c, 'note');
     }
