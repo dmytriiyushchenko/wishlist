@@ -295,6 +295,12 @@
   .hgrp { margin: 10px 0 2px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); }
   .hrow { display: flex; flex-wrap: wrap; gap: 8px; }
   .hchip { background: #ffffff12; color: var(--text); border: 1px solid var(--line2); border-radius: 99px; padding: 7px 14px; font-size: 15px; font-weight: 500; }
+  .rankc { padding-bottom: 10px; }
+  .rkrow { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 8px; padding: 10px 6px; border-top: 1px solid var(--line); }
+  .rkrow.mine { background: #d7ff3f14; border-radius: 10px; }
+  .rkrow.mine, .rkrow.mine * { font-family: inherit; font-style: normal; }
+  .rkpl { font-size: 22px; text-align: center; color: var(--text2); font-weight: 700; }
+  .rkrow b { font-size: 17px; text-align: left; } .rksc { color: var(--lime); font-weight: 700; }
   .prize { margin-top: 8px; color: var(--lime); font-weight: 700; }
   .loserc { text-align: center; }
   .cwait { margin-top: 8px; color: var(--warn); font-size: 15px; text-align: center; }
@@ -434,6 +440,19 @@ function el(tag, text, parent, cls) { const e = document.createElement(tag); if 
 function say(t) { $('msg').textContent = t || ''; }
 const VIEWS = ['onb', 'stage', 'finish', 'results'];
 function show(id) { document.body.classList.remove('asking'); const cur = VIEWS.find(v => !$(v).hidden); VIEWS.forEach(v => { $(v).hidden = v !== id; }); if (cur !== id) window.scrollTo(0, 0); }
+let AC = null;
+function unlockAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, unlockAudio, { passive: true }));
+function chime(kind) {
+  try {
+    if (!AC || AC.state !== 'running') return;
+    const seq = kind === 'win' ? [[523, 0], [659, .14], [784, .28], [1047, .42]] : kind === 'card' ? [[660, 0], [880, .12]] : [[784, 0], [988, .13]];
+    seq.forEach(n => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + n[1];
+      o.type = 'sine'; o.frequency.value = n[0]; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .34);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .36); });
+    if (navigator.vibrate) navigator.vibrate(kind === 'win' ? [40, 50, 40, 50, 90] : [30, 40, 30]);
+  } catch (e) {}
+}
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); if (navigator.vibrate) navigator.vibrate(15); }
 function modal(build) {
   const b = $('modalbox'); b.textContent = ''; build(b, () => { $('modal').hidden = true; }); $('modal').hidden = false;
@@ -741,7 +760,7 @@ function showResults(first) {
         };
       }
     });
-    if (lastCard && prevN && r.glasses.length > prevN) { toast('Відкрито келих ' + r.glasses.length + ' ✨'); setTimeout(() => lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
+    if (lastCard && prevN && r.glasses.length > prevN) { chime('card'); toast('Відкрито келих ' + r.glasses.length + ' ✨'); setTimeout(() => lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
     if (r.reveal >= st.glasses) {
       const c = el('div', '', box, 'rc bigc');
       el('h3', 'Твій підсумок: ' + (r.total === null ? '…' : r.total + ' балів'), c);
@@ -764,8 +783,13 @@ function showResults(first) {
         el('h3', you ? '🏆 Це ти, ' + me + '! Пляшка твоя' : '🏆 Переможець: ' + r.winner.name, c);
         if (r.winner.line) el('p', r.winner.line, c);
         if (r.winner.prize) el('p', (you ? 'Твій приз: ' : 'Приз: ') + r.winner.prize, c, 'prize');
+        if (r.winner.ranking && r.winner.ranking.length) {
+          const rc = el('div', '', box, 'rc rankc'); el('h3', '📊 Підсумок вечора', rc);
+          r.winner.ranking.forEach((x, i) => { const row = el('div', '', rc, 'rkrow' + (x.name === me ? ' mine' : ''));
+            el('span', ['🥇', '🥈', '🥉'][i] || String(i + 1), row, 'rkpl'); el('b', x.name + (x.name === me ? ' (це ти)' : ''), row, 'rknm'); el('span', x.total + ' з 88', row, 'rksc'); });
+        }
         if (r.winner.loser) { const l = r.winner.loser, lme = l.name === me; const lc = el('div', '', box, 'rc loserc'); el('h3', lme ? '🍷 А тобі, ' + me + ', дістається…' : '🍷 Втішний приз: ' + l.name, lc); el('p', (lme ? 'Маленьке мерло. ' : 'Маленьке мерло. ') + (l.line || 'Головне, що ти грав(ла) чесно'), lc); }
-        if (!shownWinner) { shownWinner = true; confetti(you ? 120 : 70); setTimeout(() => confetti(you ? 120 : 70), 700); if (you) setTimeout(() => confetti(100), 1500); if (navigator.vibrate) navigator.vibrate([40, 60, 40, 60, 80]); }
+        if (!shownWinner) { shownWinner = true; chime('win'); confetti(you ? 120 : 70); setTimeout(() => confetti(you ? 120 : 70), 700); if (you) setTimeout(() => confetti(100), 1500); if (navigator.vibrate) navigator.vibrate([40, 60, 40, 60, 80]); }
       } else el('p', 'Claude ще вписує переможця…', c, 'note');
     }
     if (r.reveal <= st.glasses) el('p', 'Наступний келих відкриє Дмитрій. Сторінка оновлюється сама.', box, 'note');
@@ -798,7 +822,7 @@ function tick() {
       if (mine && mine.done > done) done = mine.done;
       if (!$('stage').hidden) {
         drawRoom();
-        if ($('scene').classList.contains('wait') && !s.closed) { if (done + 1 <= s.avail) { renderStage(false); toast('Келих ' + (done + 1) + ' відкрито'); } else waitText(done + 1); }
+        if ($('scene').classList.contains('wait') && !s.closed) { if (done + 1 <= s.avail) { renderStage(false); chime('open'); toast('Келих ' + (done + 1) + ' відкрито'); } else waitText(done + 1); }
         if (s.reveal > 0 && (s.closed || done >= s.glasses)) route();
       } else if (!$('finish').hidden) { if (s.reveal > 0) route(); else renderFinish(); }
     } else if (!$('onb').hidden) renderNames();
