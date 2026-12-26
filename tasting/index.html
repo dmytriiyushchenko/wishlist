@@ -288,6 +288,14 @@
   .pourbox h3 small { font-size: 17px; color: var(--text3); font-weight: 400; }
   .pourbox .pm { font-size: 16px; color: var(--text2); }
   .tellh { margin: 6px 0 8px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); }
+  .hintbtn { margin-top: 14px; width: 100%; font-size: 15px; }
+  .modal > div.hintbox { max-height: 82vh; overflow-y: auto; text-align: left; gap: 8px; }
+  .hintbox h3 { text-align: center; }
+  .hintintro { font-size: 14px; line-height: 1.4; margin-bottom: 4px; }
+  .hgrp { margin: 10px 0 2px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); }
+  .hrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hchip { background: #ffffff12; color: var(--text); border: 1px solid var(--line2); border-radius: 99px; padding: 8px 14px; font-size: 15px; font-weight: 500; min-height: 40px; width: auto; }
+  .hchip.on { background: var(--lime); color: var(--on-lime); border-color: var(--lime); }
   .prize { margin-top: 8px; color: var(--lime); font-weight: 700; }
   .loserc { text-align: center; }
   .cwait { margin-top: 8px; color: var(--warn); font-size: 15px; text-align: center; }
@@ -364,6 +372,7 @@
       <details class="more"><summary>Здогадуєшся про сорт? (бонус)</summary><input class="grape" id="grape" list="grapes" maxlength="40" placeholder="Наприклад: Riesling"></details>
       <button id="seal-btn" disabled>Запечатати відповідь</button>
       </div>
+      <button id="hint-btn" class="alt hintbtn" type="button">📖 Не знаю, що сказати? Довідник смаків</button>
     </div>
     <p class="msg" id="msg"></p>
   </section>
@@ -555,6 +564,29 @@ function upd(skipSave) {
   if (!skipSave) store.set('tn-d-' + me + '-' + (done + 1), { w: $('ans').value, g: $('grape').value });
 }
 $('ans').oninput = () => upd(); $('grape').oninput = () => upd();
+const WORDS = [
+  ['Колір', ['прозоре', 'солом’яне', 'золоте', 'мідне', 'рожеве', 'рубінове', 'темне, майже чорне']],
+  ['Фрукти', ['лимон', 'зелене яблуко', 'груша', 'персик', 'абрикос', 'ананас', 'маракуя', 'апельсин', 'малина', 'полуниця', 'вишня', 'чорниця', 'ожина', 'чорнослив', 'інжир']],
+  ['Квіти й трави', ['троянда', 'фіалка', 'акація', 'липа', 'м’ята', 'чебрець', 'скошена трава', 'сіно']],
+  ['Земля й мінерали', ['камінь', 'крейда', 'графіт', 'сіль', 'земля', 'гриби', 'ліс після дощу', 'дим']],
+  ['Спеції, дерево, випічка', ['перець', 'кардамон', 'кориця', 'ваніль', 'дуб', 'горіх', 'мед', 'хліб', 'шкіра', 'тютюн']],
+  ['У роті', ['легке', 'важке', 'свіже', 'кисле', 'солодке', 'сухе', 'терпке, в’яже', 'округле', 'маслянисте', 'гостре', 'довге післясмак', 'коротке']],
+  ['Образи', ['літо', 'осінь', 'море', 'бабусин сад', 'дощ', 'вечір біля вогню', 'кислі цукерки', 'ранок після грози']]
+];
+$('hint-btn').onclick = () => modal((b, close) => {
+  b.classList.add('hintbox');
+  el('h3', 'Довідник смаків', b);
+  el('p', 'Тут і підходящі слова, і ні: вино може бути кимось із них, а може й ні. Нюхай, пробуй, обирай своє. Торкнись слова, щоб додати до відповіді.', b, 'hintintro');
+  const writing = $('ans').offsetParent !== null;
+  WORDS.forEach(g => {
+    el('h5', g[0], b, 'hgrp'); const row = el('div', '', b, 'hrow');
+    g[1].forEach(w => { const c = el('button', w, row, 'hchip');
+      c.onclick = () => { if (!writing) { toast('Спершу натисни «Я випив(ла)»'); return; }
+        const t = $('ans'); if (t.value.length + w.length + 2 > 500) return;
+        t.value = t.value.trim() ? t.value.replace(/[,\s]+$/, '') + ', ' + w : w; c.classList.add('on'); upd(); }; });
+  });
+  const x = el('button', 'Готово', b); x.onclick = close;
+});
 function enterPanel(k) {
   const started = store.get('tn-t-' + me + '-' + k, 0);
   $('panel').classList.toggle('go', !!started);
